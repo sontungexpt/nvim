@@ -26,7 +26,8 @@ end
 -- ============================================================
 -- Expensive environment discovery: run ONCE per Neovim session
 -- ============================================================
-local MIN_JAVA = 25 -- jdtls 1.63 requires JDK 25+
+local MIN_RUNNER = 25 -- JDK used to RUN jdtls (jdtls 1.63 requires 25+)
+local MIN_RUNTIME = 8 -- JDKs offered to jdtls for compiling projects
 
 local function build_env()
 	local packages = require("mason.settings").current.install_root_dir .. "/packages"
@@ -49,16 +50,44 @@ local function build_env()
 
 	-- ---------- JDK discovery ----------
 	local home_dir = vim.env.HOME or vim.env.USERPROFILE or ""
-	local search_roots = {
-		"/usr/lib/jvm",
-		"/Library/Java/JavaVirtualMachines",
-		home_dir .. "/.sdkman/candidates/java",
-		home_dir .. "/.asdf/installs/java",
-		home_dir .. "/.local/share/mise/installs/java",
-		home_dir .. "/.jdks",
-		"/opt/java",
-		"/opt",
+
+	local function env_or(name, fallback)
+		local v = vim.env[name]
+		return (v and v ~= "") and v or fallback
+	end
+
+	-- Version managers / IDE-managed (all OS)
+	local manager_roots = {
+		env_or("SDKMAN_DIR", home_dir .. "/.sdkman") .. "/candidates/java",
+		env_or("ASDF_DATA_DIR", home_dir .. "/.asdf") .. "/installs/java",
+		env_or("MISE_DATA_DIR", home_dir .. "/.local/share/mise") .. "/installs/java",
+		home_dir .. "/.jenv/versions",
+		home_dir .. "/.jdks", -- IntelliJ
+		home_dir .. "/.gradle/jdks", -- Gradle toolchain auto-provisioning
 	}
+
+	-- System-wide locations, only for the current OS
+	local roots_by_os = {
+		linux = {
+			"/usr/lib/jvm",
+			"/opt/java",
+			"/opt",
+			"/home/linuxbrew/.linuxbrew/opt/openjdk/libexec",
+		},
+		mac = {
+			"/Library/Java/JavaVirtualMachines",
+			"/opt/homebrew/opt/openjdk/libexec", -- contains openjdk.jdk/Contents/Home
+			"/usr/local/opt/openjdk/libexec",
+		},
+		win = {
+			"C:/Program Files/Java",
+			"C:/Program Files/Eclipse Adoptium",
+			"C:/Program Files/Microsoft",
+			env_or("LOCALAPPDATA", home_dir .. "/AppData/Local") .. "/mise/installs/java",
+		},
+	}
+
+	local search_roots = vim.list_extend(manager_roots, roots_by_os[os_name] or {})
 
 	local function is_valid_jdk(home)
 		local java = uv.fs_stat(home .. "/bin/java" .. exe)
@@ -76,6 +105,13 @@ local function build_env()
 			parts[#parts + 1] = tonumber(n)
 		end
 		return parts
+	end
+
+	--- { 1, 8, 0, 392 } -> 8 ; { 21, 0, 5 } -> 21
+	local function major_of(parts)
+		if not parts or not parts[1] then return nil end
+		if parts[1] == 1 then return parts[2] end
+		return parts[1]
 	end
 
 	-- Reading `release` is instant; no process is spawned
@@ -96,12 +132,12 @@ local function build_env()
 			or lower:match("jre%-(%d+)")
 		if m then return tonumber(m) end
 		local v = lower:match("(%d+%.%d+%.%d+)")
-		return v and tonumber(v:match("^(%d+)")) or nil
+		return v and major_of(version_parts(v)) or nil
 	end
 
 	local jdks, seen = {}, {}
 	local function add_jdk(path, from_env)
-		local real = uv.fs_realpath(path) -- resolves symlinks (e.g. sdkman "current")
+		local real = uv.fs_realpath(path) -- resolves symlinks (e.g. sdkman "current", jenv)
 		if not real then return end
 		local home = real
 		if uv.fs_stat(real .. "/Contents/Home/bin/java") then -- macOS bundle layout
@@ -110,8 +146,8 @@ local function build_env()
 		if seen[home] or not is_valid_jdk(home) then return end
 
 		local parts = parts_from_release(home)
-		local major = parts and parts[1] or major_from_name(fs.basename(real))
-		if not major or major < MIN_JAVA then return end
+		local major = major_of(parts) or major_from_name(fs.basename(real))
+		if not major or major < MIN_RUNTIME then return end
 
 		seen[home] = true
 		jdks[#jdks + 1] = {
@@ -131,8 +167,6 @@ local function build_env()
 		end
 	end
 
-	if #jdks == 0 then return nil, ("No JDK %d+ found (need bin/java + bin/javac)"):format(MIN_JAVA) end
-
 	-- Order: higher major > JAVA_HOME > newer patch version > path
 	table.sort(jdks, function(a, b)
 		if a.major ~= b.major then return a.major > b.major end
@@ -144,22 +178,31 @@ local function build_env()
 		return a.path < b.path
 	end)
 
-	-- jdtls requires standard, unique names (JavaSE-25, ...):
+	-- jdtls requires standard, unique names (JavaSE-1.8, JavaSE-17, JavaSE-25, ...):
 	-- keep the preferred JDK of each major
+	local function runtime_name(m) return m <= 8 and "JavaSE-1.8" or ("JavaSE-" .. m) end
+
 	local runtimes, used = {}, {}
 	for _, jdk in ipairs(jdks) do
 		if not used[jdk.major] then
 			used[jdk.major] = true
 			runtimes[#runtimes + 1] = {
-				name = "JavaSE-" .. jdk.major,
+				name = runtime_name(jdk.major),
 				path = jdk.path,
 				default = (#runtimes == 0),
 			}
 		end
 	end
 
-	-- Every JDK is already 25+, so the preferred one runs jdtls
-	local runner = jdks[1]
+	-- The JDK that runs jdtls itself must be new enough
+	local runner
+	for _, jdk in ipairs(jdks) do
+		if jdk.major >= MIN_RUNNER then
+			runner = jdk
+			break
+		end
+	end
+	if not runner then return nil, ("No JDK %d+ found to run jdtls (need bin/java + bin/javac)"):format(MIN_RUNNER) end
 
 	-- ---------- debug/test bundles ----------
 	local bundles = {}
@@ -193,35 +236,35 @@ local function build_env()
 	}
 end
 
-if not _G.__jdtls_env then
+-- nil = not built yet, false = build failed (cached: don't rescan/re-notify per buffer)
+if _G.__jdtls_env == nil then
 	local built, err = build_env()
-	if not built then
-		require("utils.notify").error(err)
-		return
-	end
-	_G.__jdtls_env = built
+	_G.__jdtls_env = built or false
+	if not built then require("utils.notify").error(err) end
 end
+if not _G.__jdtls_env then return end
+
+--- @type table
 local env = _G.__jdtls_env
 
+-- Per-client DAP state, kept global so it survives this ftplugin re-running
+-- for every new Java buffer (avoids injecting fields into vim.lsp.Client)
+_G.__jdtls_dap_state = _G.__jdtls_dap_state or {}
+---@type table<integer, { main_configured: boolean }>
+local dap_state = _G.__jdtls_dap_state
+
 -- ============================================================
--- Workspace: stable path derived from root_dir (no process spawn)
+-- Workspace: stable path derived from the real root_dir
+-- (symlinked / differently-spelled paths map to the same workspace)
+-- jdtls creates the -data directory itself.
 -- ============================================================
-local function hash_path(p)
-	local bit = bit or require("bit")
-	local h = 2166136261 -- FNV offset basis (32-bit)
-	for i = 1, #p do
-		h = bit.bxor(h, p:byte(i)) -- XOR với byte
-		h = bit.band(h * 16777619, 0xFFFFFFFF) -- nhân với FNV prime, giữ trong 32-bit
-	end
-	return ("%08x"):format(h)
-end
+local real_root = uv.fs_realpath(root_dir) or root_dir
 
 local workspace_dir = ("%s/site/java/workspace-root/%s-%s"):format(
 	vim.fn.stdpath("cache"),
-	fs.basename(root_dir),
-	hash_path(root_dir)
+	fs.basename(real_root),
+	vim.fn.sha256(real_root):sub(1, 16) -- 16 hex chars (64 bit): collision-safe, short path
 )
-if not uv.fs_stat(workspace_dir) then vim.fn.mkdir(workspace_dir, "p") end
 
 -- ============================================================
 -- jdtls config
@@ -258,9 +301,9 @@ local cmd = {
 	"-data",
 	workspace_dir,
 }
--- JVM options must stay right after the executable
+-- JVM options must stay right after the executable (runner is always JDK 25+)
 if env.lombok then table.insert(cmd, 2, "-javaagent:" .. env.lombok) end
-if env.java_major >= 23 then table.insert(cmd, 2, "--sun-misc-unsafe-memory-access=allow") end
+table.insert(cmd, 2, "--sun-misc-unsafe-memory-access=allow")
 
 local config = {
 	cmd = cmd,
@@ -273,22 +316,28 @@ local config = {
 	on_attach = function(client, _)
 		client.commands["_java.reloadBundles.command"] = function() return {} end
 
-		-- Debug/test setup once per client, not on every buffer attach
-		if #env.bundles > 0 and not client._dap_configured then
-			client._dap_configured = true
-			jdtls.setup_dap {
-				config_overrides = {},
-				hotcodereplace = "auto",
-			}
-			-- main-class discovery needs an imported project
-			vim.defer_fn(function()
-				local ok2, err = pcall(function() require("jdtls.dap").setup_dap_main_class_configs() end)
-				if not ok2 then
-					require("utils.notify").warn("jdtls: setup_dap_main_class_configs failed: " .. tostring(err))
+		if #env.bundles > 0 and not dap_state[client.id] then
+			dap_state[client.id] = { main_configured = false }
+
+			local orig = client.handlers["language/status"] or vim.lsp.handlers["language/status"]
+			client.handlers["language/status"] = function(err, result, ctx, cfg)
+				if orig then orig(err, result, ctx, cfg) end
+				if result and result.type == "ServiceReady" then
+					local state = dap_state[ctx.client_id]
+					if state and not state.main_configured then
+						state.main_configured = true
+						local ok2, e = pcall(function() require("jdtls.dap").setup_dap_main_class_configs() end)
+						if not ok2 then
+							require("utils.notify").warn("jdtls: setup_dap_main_class_configs failed: " .. tostring(e))
+						end
+					end
 				end
-			end, 4000)
+			end
+
+			jdtls.setup_dap { config_overrides = {}, hotcodereplace = "auto" }
 		end
 	end,
+	on_exit = function(_, _, client_id) dap_state[client_id] = nil end,
 	settings = {
 		java = {
 			eclipse = { downloadSources = true },
