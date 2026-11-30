@@ -127,7 +127,7 @@ M.setup = function()
 		set("v", "<A-Down>", "<cmd>m '>+1<CR>gv=gv")
 
 		------------------------------ url-open ------------------------------
-		-- map({ "n", "x" }, "gx", "<cmd>URLOpenUnderCursor<cr>", "Open URL under cursor")
+		-- set({ "n", "x" }, "gx", function() require("url-open.core").open_url_under_cursor() end)
 
 		------------------------------ nvimtree ------------------------------
 		-- map({ "n", "i", "x", "c" }, "<C-b>", function()

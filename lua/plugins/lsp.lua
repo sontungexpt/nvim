@@ -204,6 +204,7 @@ return {
 
 	{
 		dir = "/home/stilux/Data/workspace/neovim-plugins/mason-scout",
+		-- "sontungexpt/mason-scout",
 		lazy = false,
 		cmd = "MasonScout",
 		opts = {},

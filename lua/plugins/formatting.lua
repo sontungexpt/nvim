@@ -1,3 +1,5 @@
+-- Mission: Format buffers with per-filetype formatters and format-on-save behavior.
+
 local vim = vim
 
 local api = vim.api

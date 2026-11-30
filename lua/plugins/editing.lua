@@ -37,14 +37,6 @@ return {
 		opts = {},
 	},
 
-	-- Rainbow
-	{
-		"HiPhish/rainbow-delimiters.nvim",
-		event = "User FirstFileReady",
-		main = "rainbow-delimiters.setup",
-		opts = {},
-	},
-
 	-- Auto indent
 	{
 		"lukas-reineke/indent-blankline.nvim",
@@ -75,22 +67,6 @@ return {
 		cmd = "CccPick",
 		opts = {},
 	},
-
-	{
-		dir = "/home/stilux/Data/workspace/neovim-plugins/witch-colors",
-		-- "brenoprata10/nvim-highlight-colors",
-		-- event = "User FirstFileReady",
-		lazy = false,
-		opts = {},
-	},
-
-	-- Color hex highlighting: shows background color for color codes (#RRGGBB, rgb(), etc.)
-	-- {
-	-- 	dir = "/home/stilux/Data/workspace/neovim-plugins/nvim-highlight-colors",
-	-- 	-- "brenoprata10/nvim-highlight-colors",
-	-- 	event = "User FirstFileReady",
-	-- 	opts = {},
-	-- },
 
 	-- Flash: enhanced search and motion with labels (s, S, f, F, t, T, etc.)
 	-- {

@@ -69,4 +69,13 @@ return {
 		"sontungexpt/smart-resizing",
 		opts = {},
 	},
+
+	-- Open URLs under cursor
+	{
+		"sontungexpt/url-open",
+		-- dir = "/home/stilux/Data/workspace/neovim-plugins/url-open",
+		event = "User FirstFileReady",
+		-- lazy = false,
+		opts = {},
+	},
 }

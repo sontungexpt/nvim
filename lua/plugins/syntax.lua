@@ -1,7 +1,8 @@
 local vim = vim
 
 -- ---------------------------------------------------- Syntax ----------------------------------------------------
--- Tree-sitter syntax highlighting, indentation, folds, and markdown rendering.
+-- Tree-sitter syntax highlighting, indentation, and folds.
+-- Mission: Tree-sitter parsing, highlighting, indentation, and delimiter coloring.
 
 return {
 	{
@@ -156,13 +157,11 @@ return {
 		end,
 	},
 
+	-- Rainbow delimiters: tree-sitter based highlighting for nested brackets
 	{
-		"MeanderingProgrammer/render-markdown.nvim",
-		ft = "markdown",
-		dependencies = {
-			"nvim-treesitter/nvim-treesitter",
-			"nvim-tree/nvim-web-devicons",
-		},
+		"HiPhish/rainbow-delimiters.nvim",
+		event = "User FirstFileReady",
+		main = "rainbow-delimiters.setup",
 		opts = {},
 	},
 
