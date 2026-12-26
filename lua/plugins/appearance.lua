@@ -13,21 +13,32 @@ return {
 		},
 	},
 	{
-		"sontungexpt/witch",
-		-- dir = "/home/stilux/Data/workspace/neovim-plugins/witch",
+		-- "sontungexpt/witch",
+		dir = "/home/stilux/Data/workspace/neovim-plugins/witch",
 		priority = 1000,
 		lazy = false,
-		opts = {},
+		opts = {
+			modules = {
+				["url-open"] = {
+					enabled = true,
+				},
+			},
+		},
 	},
 
 	-- Color hex highlighting: shows background color for color codes (#RRGGBB, rgb(), etc.)
 	{
 		dir = "/home/stilux/Data/workspace/neovim-plugins/witch-colors",
 		-- "sontungexpt/witch-colors",
-		-- "brenoprata10/nvim-highlight-colors",
-		-- event = "User FirstFileReady",
 		lazy = false,
-		opts = {},
+		opts = {
+			-- parsers = false,
+			-- providers = {
+			-- lsp = {
+			-- 	enabled = true,
+			-- },
+			-- },
+		},
 	},
 
 	-- Markdown presentation: renders markdown inside the buffer
@@ -40,12 +51,4 @@ return {
 		},
 		opts = {},
 	},
-
-	-- Alternative color highlighter (kept for reference)
-	-- {
-	-- 	dir = "/home/stilux/Data/workspace/neovim-plugins/nvim-highlight-colors",
-	-- 	-- "brenoprata10/nvim-highlight-colors",
-	-- 	event = "User FirstFileReady",
-	-- 	opts = {},
-	-- },
 }

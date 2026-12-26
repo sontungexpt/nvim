@@ -57,33 +57,24 @@ return {
 					border = "single",
 					draw = {
 						components = {
-							-- customize the drawing of kind icons
 							kind_icon = {
 								text = function(ctx)
-									-- default kind icon
 									local icon = ctx.kind_icon
-									-- if LSP source, check for color derived from documentation
-									if ctx.item.source_name == "LSP" then
-										local ok, nvim_highlight_colors = pcall(require, "nvim-highlight-colors")
-										if ok then
-											local color_item = nvim_highlight_colors.format(ctx.item.documentation, { kind = ctx.kind })
-											if color_item and color_item.abbr ~= "" then icon = color_item.abbr end
-										end
+									local ok, wc = pcall(require, "witch-colors")
+									if ok and ctx.item and ctx.item.source_name == "LSP" then
+										local color = wc.cmp_format(ctx.item.documentation, { kind = ctx.kind })
+										if color and color.abbr and color.abbr ~= "" then icon = color.abbr end
 									end
-									return icon .. ctx.icon_gap
+									return icon .. (ctx.icon_gap or "")
 								end,
 								highlight = function(ctx)
-									-- default highlight group
-									local highlight = "BlinkCmpKind" .. ctx.kind
-									-- if LSP source, check for color derived from documentation
-									if ctx.item.source_name == "LSP" then
-										local ok, nvim_highlight_colors = pcall(require, "nvim-highlight-colors")
-										if ok then
-											local color_item = nvim_highlight_colors.format(ctx.item.documentation, { kind = ctx.kind })
-											if color_item and color_item.abbr_hl_group then highlight = color_item.abbr_hl_group end
-										end
+									local hl = "BlinkCmpKind" .. (ctx.kind or "")
+									local ok, wc = pcall(require, "witch-colors")
+									if ok and ctx.item and ctx.item.source_name == "LSP" then
+										local color = wc.cmp_format(ctx.item.documentation, { kind = ctx.kind })
+										if color and color.abbr_hl_group then hl = color.abbr_hl_group end
 									end
-									return highlight
+									return hl
 								end,
 							},
 						},
@@ -115,7 +106,7 @@ return {
 							trailing_slash = false,
 							label_trailing_slash = true,
 							show_hidden_files_by_default = true,
-							get_cwd = function() return vim.fn.getcwd() end,
+							get_cwd = vim.fn.getcwd,
 						},
 					},
 					buffer = {
@@ -123,7 +114,7 @@ return {
 						min_keyword_length = 3,
 						score_offset = -3,
 						opts = {
-							get_bufnrs = function() return vim.api.nvim_list_bufs() end,
+							get_bufnrs = vim.api.nvim_list_bufs,
 						},
 					},
 				},

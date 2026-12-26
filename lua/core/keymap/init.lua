@@ -80,24 +80,25 @@ M.setup = function()
 		set({ "n", "v" }, "cd", "<cmd>cd %:p:h<cr>:pwd<cr>")
 
 		--Close Buffer
-		set({ "n", "v" }, "Q", function()
-			local buf = api.nvim_get_current_buf()
-			if api.nvim_buf_is_valid(buf) and api.nvim_get_option_value("modified", { buf = buf }) then
-				require("utils.notify").warn("Buffer is modified, please save it first.")
-			else
-				api.nvim_buf_delete(buf, {})
-			end
-		end)
+		-- set({ "n", "v" }, "Q", function()
+		-- 	local buf = api.nvim_get_current_buf()
+		-- 	if api.nvim_buf_is_valid(buf) and api.nvim_get_option_value("modified", { buf = buf }) then
+		-- 		require("utils.notify").warn("Buffer is modified, please save it first.")
+		-- 	else
+		-- 		api.nvim_buf_delete(buf, {})
+		-- 	end
+		-- end)
 
 		--Clean searching
 		set({ "n", "v" }, "C", "<cmd>noh<cr>:set ignorecase<cr>")
 
-		--Resize Buffer
-		set("n", "<A-l>", function() safe_require("smart-resizing").increase("width") end)
-		set("n", "<A-h>", function() safe_require("smart-resizing").decrease("width") end)
+		-- Resize Buffer
+		local resizer_opts = { behavior = "edge-mirrored" }
+		set("n", "<A-l>", function() safe_require("smart-resizing").increase("width", resizer_opts) end)
+		set("n", "<A-h>", function() safe_require("smart-resizing").decrease("width", resizer_opts) end)
 
-		set("n", "<A-j>", function() safe_require("smart-resizing").increase("height") end)
-		set("n", "<A-k>", function() safe_require("smart-resizing").decrease("height") end)
+		set("n", "<A-j>", function() safe_require("smart-resizing").increase("height", resizer_opts) end)
+		set("n", "<A-k>", function() safe_require("smart-resizing").decrease("height", resizer_opts) end)
 
 		--Make all windows (almost) equally high and wide
 		set("n", "=", "<C-W>=")

@@ -78,6 +78,7 @@ o.undofile = true
 o.undolevels = 10000
 
 --Update time
+o.autoread = true
 o.updatetime = 300 -- default 4000ms
 o.timeoutlen = 500 -- default 1000ms
 
