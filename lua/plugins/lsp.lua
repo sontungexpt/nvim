@@ -2,277 +2,240 @@ local vim = vim
 local lsp = vim.lsp
 -- ---------------------------------------------------- LSP ----------------------------------------------------
 -- Language Server Protocol plugins.
--- Mission: LSP configuration, server management (mason), language-specific servers, and LSP keymaps.
+-- Mission: LSP configuration, language-specific servers, and LSP keymaps.
 
 return {
-	{
-		"folke/lazydev.nvim",
-		ft = "lua",
-		cmd = "LazyDev",
-		opts = {
-			library = {
-				{ path = "lazy.nvim" },
-				{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
-				{ path = "nvim-lspconfig", words = { "lspconfig" } },
-			},
-		},
-	},
+    {
+        "folke/lazydev.nvim",
+        ft = "lua",
+        cmd = "LazyDev",
+        opts = {
+            library = {
+                { path = "lazy.nvim" },
+                { path = "${3rd}/luv/library",                     words = { "vim%.uv" } },
+                { path = "nvim-lspconfig",                         words = { "lspconfig" } },
+                { path = "nvim-lspconfig/lua/lspconfig/types/lsp", words = { "lspconfig%.settings%." } },
+            },
+        },
+    },
 
-	{
-		"neovim/nvim-lspconfig",
-		cmd = { "LspInfo" },
-		event = "User FirstFileReady",
-		opts = {
-			servers = {
-				-- Official JetBrains Kotlin LSP (currently Alpha).
-				kotlin_lsp = {},
+    {
+        "neovim/nvim-lspconfig",
+        cmd = { "LspInfo" },
+        event = "User FirstFileReady",
+        opts = {
+            servers = {
+                -- Official JetBrains Kotlin LSP (currently Alpha).
+                kotlin_lsp = {},
 
-				-- Python
-				basedpyright = {},
-				ruff = {
-					-- Let basedpyright handle hover/type information.
-					on_attach = function(client) client.server_capabilities.hoverProvider = false end,
-				},
+                -- Python
+                basedpyright = {},
+                ruff = {
+                    -- Let basedpyright handle hover/type information.
+                    on_attach = function(client) client.server_capabilities.hoverProvider = false end,
+                },
 
-				-- Go
-				gopls = {},
+                -- Go
+                gopls = {},
 
-				-- Bash | sh
-				-- bashls = {},
+                -- Bash | sh
+                -- bashls = {},
 
-				-- Zsh | sh | bash
-				shuck = {},
+                -- Zsh | sh | bash
+                shuck = {},
 
-				-- C++
-				clangd = {},
+                -- C++
+                clangd = {},
 
-				-- CMake
-				cmake = {},
+                -- CMake
+                cmake = {},
 
-				-- Zig
-				zls = {},
+                -- Zig
+                zls = {},
 
-				-- Biome: JS / TS / JSON / CSS diagnostics and code actions.
-				biome = {},
+                -- Biome: JS / TS / JSON / CSS diagnostics and code actions.
+                biome = {},
 
-				-- ESLint: project-specific JavaScript / TypeScript linting.
-				eslint = {},
+                -- ESLint: project-specific JavaScript / TypeScript linting.
+                eslint = {},
 
-				-- CSS
-				cssls = {},
+                -- CSS
+                cssls = {},
 
-				-- HTML
-				html = {},
+                -- HTML
+                html = {},
 
-				-- JSON
-				jsonls = {},
+                -- JSON
+                jsonls = {},
 
-				-- Vue 3
-				vue_ls = {},
+                -- Vue 3
+                vue_ls = {},
 
-				-- Tailwind CSS
-				tailwindcss = {},
+                -- Tailwind CSS
+                tailwindcss = {},
 
-				-- Emmet
-				emmet_ls = {
-					filetypes = {
-						"html",
-						"css",
-						"sass",
-						"scss",
-						"less",
-						"javascript",
-						"typescript",
-						"javascriptreact",
-						"typescriptreact",
-						"vue",
-						"vue-html",
-					},
-				},
+                -- Emmet
+                emmet_ls = {
+                    filetypes = {
+                        "html",
+                        "css",
+                        "sass",
+                        "scss",
+                        "less",
+                        "javascript",
+                        "typescript",
+                        "javascriptreact",
+                        "typescriptreact",
+                        "vue",
+                        "vue-html",
+                    },
+                },
 
-				-- TOML
-				tombi = {},
+                -- TOML
+                tombi = {},
 
-				-- Markdown
-				marksman = {},
+                -- Markdown
+                marksman = {},
 
-				-- YAML
-				yamlls = {},
+                -- YAML
+                yamlls = {},
 
-				-- XML
-				lemminx = {},
+                -- XML
+                lemminx = {},
 
-				-- Lua
-				lua_ls = {
-					settings = {
-						Lua = {
-							runtime = {
-								version = "LuaJIT",
-							},
-							diagnostics = {
-								globals = { "vim" },
-							},
-							telemetry = {
-								enable = false,
-							},
-							codeLens = {
-								enable = true,
-							},
-							completion = {
-								callSnippet = "Replace",
-							},
-							doc = {
-								privateName = { "^_" },
-							},
-							hint = {
-								enable = true,
-								setType = false,
-								paramType = true,
-								paramName = "Disable",
-								semicolon = "Disable",
-								arrayIndex = "Disable",
-							},
-							workspace = {
-								checkThirdParty = false,
-								ignoreDir = {
-									".git",
-									"node_modules",
-									"dist",
-									"build",
-								},
-								--- Comment this if you use lazydev.nvim
-								-- library = {
-								--     [vim.fn.expand("$VIMRUNTIME/lua")] = true,
-								--     [vim.fn.expand("$VIMRUNTIME/lua/vim/lsp")] = true,
-								--     [vim.fn.stdpath("data") .. "/lazy/lazy.nvim/lua/lazy"] = true,
-								--     ["${3rd}/luv/library"] = true,
-								-- },
-								-- maxPreload = 1000,
-								-- preloadFileSize = 200,
-							},
-						},
-					},
-				},
-			},
-		},
-		config = function(_, opts)
-			local core_lsp = require("core.lsp")
+                -- Lua
+                lua_ls = {
+                    settings = {
+                        Lua = {
+                            runtime = {
+                                version = "LuaJIT",
+                            },
+                            diagnostics = {
+                                globals = { "vim" },
+                            },
+                            telemetry = {
+                                enable = false,
+                            },
+                            codeLens = {
+                                enable = true,
+                            },
+                            completion = {
+                                callSnippet = "Replace",
+                            },
+                            doc = {
+                                privateName = { "^_" },
+                            },
+                            hint = {
+                                enable = true,
+                                setType = false,
+                                paramType = true,
+                                paramName = "Disable",
+                                semicolon = "Disable",
+                                arrayIndex = "Disable",
+                            },
+                            workspace = {
+                                checkThirdParty = false,
+                                ignoreDir = {
+                                    ".git",
+                                    "node_modules",
+                                    "dist",
+                                    "build",
+                                },
+                                --- Comment this if you use lazydev.nvim
+                                -- library = {
+                                --     [vim.fn.expand("$VIMRUNTIME/lua")] = true,
+                                --     [vim.fn.expand("$VIMRUNTIME/lua/vim/lsp")] = true,
+                                --     [vim.fn.stdpath("data") .. "/lazy/lazy.nvim/lua/lazy"] = true,
+                                --     ["${3rd}/luv/library"] = true,
+                                -- },
+                                -- maxPreload = 1000,
+                                -- preloadFileSize = 200,
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        config = function(_, opts)
+            local core_lsp = require("core.lsp")
 
-			--- Diagnostic configuration
-			core_lsp.setup_diagnostics()
+            --- Diagnostic configuration
+            core_lsp.setup_diagnostics()
 
-			--- Base capabilities
-			local capabilities = core_lsp.make_default_capabilities()
+            --- Base capabilities
+            local capabilities = core_lsp.make_default_capabilities()
 
-			--- Default config for all servers
-			lsp.config("*", {
-				capabilities = capabilities,
-				on_init = function(client)
-					if client:supports_method("textDocument/semanticTokens") then
-						client.server_capabilities.semanticTokensProvider = nil
-					end
-				end,
-			})
+            --- Default config for all servers
+            lsp.config("*", {
+                capabilities = capabilities,
+                on_init = function(client)
+                    if client:supports_method("textDocument/semanticTokens") then
+                        client.server_capabilities.semanticTokensProvider = nil
+                    end
+                end,
+            })
 
-			--- Apply per-server overrides and enable servers
-			-- Neovim automatically merges server config with vim.lsp.config("*", ...)
-			-- so we only need to call vim.lsp.config() when there are per-server overrides.
-			for name, server_opts in pairs(opts.servers) do
-				if server_opts ~= false then
-					if type(server_opts) == "table" then lsp.config(name, server_opts) end
+            --- Apply per-server overrides and enable servers
+            -- Neovim automatically merges server config with vim.lsp.config("*", ...)
+            -- so we only need to call vim.lsp.config() when there are per-server overrides.
+            for name, server_opts in pairs(opts.servers) do
+                if server_opts ~= false then
+                    if type(server_opts) == "table" then lsp.config(name, server_opts) end
 
-					lsp.enable(name)
-				end
-			end
-		end,
-	},
+                    lsp.enable(name)
+                end
+            end
+        end,
+    },
 
-	{
-		"mfussenegger/nvim-jdtls",
-		ft = "java",
-	},
+    {
+        "mfussenegger/nvim-jdtls",
+        ft = "java",
+    },
 
-	{
-		"mrcjkb/rustaceanvim",
-		-- To avoid being surprised by breaking changes,
-		-- I recommend you set a version range
-		version = "^9",
-		-- This plugin implements proper lazy-loading (see :h lua-plugin-lazy).
-		-- No need for lazy.nvim to lazy-load it.
-		lazy = false,
-	},
+    {
+        "mrcjkb/rustaceanvim",
+        -- To avoid being surprised by breaking changes,
+        -- I recommend you set a version range
+        version = "^9",
+        -- This plugin implements proper lazy-loading (see :h lua-plugin-lazy).
+        -- No need for lazy.nvim to lazy-load it.
+        lazy = false,
+    },
 
-	{
-		dir = "/home/stilux/Data/workspace/neovim-plugins/mason-scout",
-		-- "sontungexpt/mason-scout",
-		lazy = false,
-		cmd = "MasonScout",
-		opts = {},
-	},
-	{
-		"mason-org/mason.nvim",
-		build = ":MasonUpdate",
-		cmd = { "Mason", "MasonLog", "MasonUpdate", "MasonInstall", "MasonUninstall", "MasonUninstallAll" },
-		main = "mason",
-		opts = {
-			ensure_installed = { "stylua", "shfmt" },
-			ui = {
-				-- border = "single",
-				icons = {
-					package_pending = " ",
-					package_installed = " ",
-					package_uninstalled = " ",
-				},
-			},
-		},
-		config = function(_, opts)
-			require("mason").setup(opts)
-			require("mason-registry"):on("package:install:success", function()
-				vim.defer_fn(
-					function()
-						vim.api.nvim_exec_autocmds("FileType", {
-							buf = vim.api.nvim_get_current_buf(),
-						})
-					end,
-					80
-				)
-			end)
-		end,
-	},
-
-	-- {
-	--   "Saecki/crates.nvim",
-	--   ft = { "toml" },
-	--   config = function()
-	--     require("crates").setup({
-	--       lsp = {
-	--         enabled = true,
-	--         actions = true,
-	--         completion = true,
-	--         hover = true,
-	--       },
-	--       popup = {
-	--         autofocus = false,
-	--       },
-	--     })
-	--   end,
-	-- },
-	-- {
-	--   "akinsho/flutter-tools.nvim",
-	--   ft = "dart",
-	--   event = "BufReadPost */pubspec.yaml",
-	--   dependencies = {
-	--     "nvim-lua/plenary.nvim",
-	--     "stevearc/dressing.nvim",
-	--   },
-	--   main = "flutter-tools",
-	--   opts = {
-	--     ui = {
-	--       border = "single",
-	--     },
-	--     lsp = {
-	--       on_attach = function(client, bufnr) end,
-	--     },
-	--   },
-	-- },
+    -- {
+    --   "Saecki/crates.nvim",
+    --   ft = { "toml" },
+    --   config = function()
+    --     require("crates").setup({
+    --       lsp = {
+    --         enabled = true,
+    --         actions = true,
+    --         completion = true,
+    --         hover = true,
+    --       },
+    --       popup = {
+    --         autofocus = false,
+    --       },
+    --     })
+    --   end,
+    -- },
+    -- {
+    --   "akinsho/flutter-tools.nvim",
+    --   ft = "dart",
+    --   event = "BufReadPost */pubspec.yaml",
+    --   dependencies = {
+    --     "nvim-lua/plenary.nvim",
+    --     "stevearc/dressing.nvim",
+    --   },
+    --   main = "flutter-tools",
+    --   opts = {
+    --     ui = {
+    --       border = "single",
+    --     },
+    --     lsp = {
+    --       on_attach = function(client, bufnr) end,
+    --     },
+    --   },
+    -- },
 }

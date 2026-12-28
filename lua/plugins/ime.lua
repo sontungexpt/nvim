@@ -1,6 +1,6 @@
--- ------------------------------------------------- Input / IME -------------------------------------------------
+-- ------------------------------------------------- IME -------------------------------------------------
 -- Input Method Editor (IME) plugins for typing in non-English languages.
--- Mission: Support typing in Vietnamese and other languages via IME (vietnamese.nvim).
+-- Mission: Support typing in Vietnamese and other languages via IME.
 return {
 	-- Vietnamese input method support
 	{

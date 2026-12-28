@@ -1,6 +1,6 @@
--- ------------------------------------------------- Editing -------------------------------------------------
--- Text editing enhancement plugins.
--- Mission: Improve the core editing experience (commenting code, indentation guides, color picker).
+-- ------------------------------------------------- Tools -------------------------------------------------
+-- Small editor tool plugins.
+-- Mission: Handy editor helpers (commenting, color picking, opening links).
 return {
 	-- Support comment
 	-- {
@@ -37,35 +37,24 @@ return {
 		opts = {},
 	},
 
-	-- Auto indent
-	{
-		"lukas-reineke/indent-blankline.nvim",
-		event = "User FirstFileReady",
-		main = "ibl",
-		opts = {
-			indent = {
-				char = "│",
-			},
-			scope = {
-				char = "│",
-				show_start = false,
-			},
-			exclude = {
-				filetypes = { "alpha", "dashboard", "Trouble", "lazy", "NvimTree", "mason" },
-			},
-		},
-		config = function(_, opts)
-			local hooks = require("ibl.hooks")
-			hooks.register(hooks.type.SCOPE_HIGHLIGHT, hooks.builtin.scope_highlight_from_extmark)
-			require("ibl").setup(opts)
-		end,
-	},
-
 	-- Color picker: pick a color and insert its value into the buffer
 	{
 		"uga-rosa/ccc.nvim",
 		cmd = "CccPick",
 		opts = {},
+	},
+
+	-- Open URLs under cursor
+	{
+		-- "sontungexpt/url-open",
+		dir = "/home/stilux/Data/workspace/neovim-plugins/url-open",
+		lazy = false,
+		opts = {
+			confirm = {
+				-- enabled = false,
+				mode = "trust_safe",
+			},
+		},
 	},
 
 	-- Flash: enhanced search and motion with labels (s, S, f, F, t, T, etc.)
