@@ -2,7 +2,7 @@
 -- User interface and visual-identity plugins.
 -- Mission: Editor look and interface (colorscheme, statusline, UI elements, visual guides, markdown rendering).
 return {
-    -- Colorscheme
+	-- Colorscheme
 	{
 		-- "sontungexpt/witch",
 		dir = "/home/stilux/Data/workspace/neovim-plugins/witch",
@@ -10,6 +10,12 @@ return {
 		lazy = false,
 		opts = {
 			modules = {
+				["mason"] = {
+					enabled = true,
+				},
+				["mason-scout"] = {
+					enabled = true,
+				},
 				["url-open"] = {
 					enabled = true,
 				},
@@ -29,6 +35,32 @@ return {
 		},
 	},
 
+	-- File tree explorer
+	{
+		"nvim-tree/nvim-tree.lua",
+		cmd = { "NvimTreeToggle", "NvimTreeFocus", "NvimTreeRefresh", "NvimTreeFindFile" },
+		dependencies = { "nvim-tree/nvim-web-devicons" },
+		opts = {},
+	},
+
+	-- File finder / picker
+	{
+		"dmtrKovalenko/fff.nvim",
+		build = function()
+			require("fff.download").download_or_build_binary()
+		end,
+		lazy = false, -- the plugin lazy-initialises itself
+		opts = {
+			layout = {
+				prompt_position = "top",
+			},
+			keymaps = {
+				move_up = { "<Up>", "<C-k>" },
+				move_down = { "<Down>", "<C-j>" },
+			},
+		},
+	},
+
 	-- Keymap hint layer
 	{
 		"folke/which-key.nvim",
@@ -36,56 +68,6 @@ return {
 		opts = {
 			win = {
 				border = "single",
-			},
-		},
-	},
-
-	-- UI suite: picker, explorer, notifier, dashboard, etc.
-	{
-		"folke/snacks.nvim",
-		priority = 1000,
-		lazy = false,
-		opts = {
-			picker = {
-				enabled = true,
-			},
-			explorer = {
-				enabled = true,
-				replace_netrw = true,
-			},
-			notifier = {
-				enabled = true,
-				timeout = 3000,
-			},
-			image = {
-				enabled = false,
-			},
-			dashboard = {
-				enabled = false,
-			},
-			indent = {
-				enabled = false,
-				only_current = false,
-				only_scope = false,
-				only_toplevel = false,
-				char = "│",
-			},
-			lazygit = {
-				enabled = false,
-			},
-			rename = {
-				enabled = false,
-			},
-			scope = {
-				enabled = true,
-			},
-			words = {
-				enabled = true,
-			},
-			styles = {
-				notification = {
-					wo = { wrap = true },
-				},
 			},
 		},
 	},
@@ -147,5 +129,4 @@ return {
 		},
 		opts = {},
 	},
-
 }

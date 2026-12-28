@@ -228,8 +228,14 @@ M.setup = function()
 			{ desc = "Dap scopes" }
 		)
 
+		------------------------------ fff ------------------------------
+		set("n", "<C-p>", function() safe_require("fff").find_files() end, { desc = "Find files" })
+		set("n", "<leader>fg", function() safe_require("fff").live_grep() end, { desc = "Grep" })
+		set({ "n", "x" }, "<leader>fw", function() safe_require("fff").live_grep_under_cursor() end, { desc = "Grep word/selection" })
+
 		------------------------------ Snacks ------------------------------
-		--     -- Picker
+		-- Picker
+		-- set("n", "<C-p>", function() safe_require("snacks").picker.files() end, { desc = "Find files" })
 		--     map("n", "<leader>f", function() safe_require("snacks").picker.files() end, { desc = "Find files" })
 		--     map("n", "<leader>g", function() safe_require("snacks").picker.grep() end, { desc = "Grep" })
 		--     map("n", "<leader>b", function() safe_require("snacks").picker.buffers() end, { desc = "Buffers" })
@@ -238,9 +244,17 @@ M.setup = function()
 		--
 
 		-- Explorer
-		set("n", "<C-b>", function() safe_require("snacks").explorer() end, { desc = "File explorer" })
+		set({ "n", "i", "x", "c" }, "<C-b>", function()
+			local filetype = api.nvim_get_option_value("filetype", { buf = 0 })
+			if vim.tbl_contains({ "TelescopePrompt", "lazy", "mason" }, filetype) then
+				vim.cmd.normal({ "<C-b>", bang = true })
+			else
+				pcall(api.nvim_command, "NvimTreeToggle")
+			end
+		end, { desc = "Toggle file tree" })
+
 		-- Terminal
-		set({ "n", "t" }, "<C-t>", function() safe_require("snacks").terminal() end, { desc = "Toggle terminal" })
+		-- set({ "n", "t" }, "<C-t>", function() safe_require("snacks").terminal() end, { desc = "Toggle terminal" })
 		--
 		--     -- Notifier
 		--     map("n", "<leader>n", function() safe_require("snacks").notifier.show_history() end, { desc = "Notification history" })
