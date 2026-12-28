@@ -27,12 +27,24 @@ return {
         },
         config = function(_, opts)
             require("mason").setup(opts)
-            require("mason-registry"):on("package:install:success", function()
+
+            local mr = require("mason-registry")
+            mr:on("package:install:success", function()
                 vim.defer_fn(function()
+                    -- Trigger FileType event to possibly load this newly installed tool/server
                     vim.api.nvim_exec_autocmds("FileType", {
                         buf = vim.api.nvim_get_current_buf(),
                     })
                 end, 100)
+            end)
+
+            mr.refresh(function()
+                for _, tool in ipairs(opts.ensure_installed or {}) do
+                    local p = mr.get_package(tool)
+                    if not p:is_installed() then
+                        p:install()
+                    end
+                end
             end)
         end,
     },
