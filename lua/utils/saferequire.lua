@@ -18,7 +18,7 @@ local M = {}
 ---
 --- @param name string The name of the module to load.
 --- @return table module The loaded module or an empty no-op proxy.
-M.safe_require = function(name)
+M.require = function(name)
     local ok, module = pcall(require, name)
     if ok then
         return module
@@ -27,4 +27,9 @@ M.safe_require = function(name)
     return EMPTY_MODULE
 end
 
-return M
+
+return setmetatable(M, {
+    __call = function(_, name)
+        return M.require(name)
+    end,
+})

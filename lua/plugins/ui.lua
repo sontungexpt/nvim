@@ -1,7 +1,29 @@
 -- ------------------------------------------------- UI -------------------------------------------------
--- User interface and visual-identity plugins.
--- Mission: Editor look and interface (colorscheme, statusline, UI elements, visual guides, markdown rendering).
+-- User interface and visual-style plugins.
+-- Mission: Editor look and interface (colorscheme, statusline, key hints, window resizing, indent/color guides, markdown rendering).
 return {
+	-- Inline color highlighting: shows background color for color codes (#RRGGBB, rgb(), etc.)
+	{
+		-- dir = "/home/stilux/Data/workspace/neovim-plugins/witch-colors",
+		"sontungexpt/witch-colors",
+		priority = 10000,
+		lazy = false,
+		opts = {
+			-- parsers = {
+			--     hex = {
+			--         config = {
+			--             short = true
+			--         }
+			--     }
+			-- },
+			-- providers = {
+			--     lsp = {
+			--         enabled = true,
+			--     },
+			-- },
+		},
+	},
+
 	-- Colorscheme
 	{
 		-- "sontungexpt/witch",
@@ -13,7 +35,7 @@ return {
 				["mason"] = {
 					enabled = true,
 				},
-				["mason-scout"] = {
+				["gitsigns"] = {
 					enabled = true,
 				},
 				["url-open"] = {
@@ -35,32 +57,6 @@ return {
 		},
 	},
 
-	-- File tree explorer
-	{
-		"nvim-tree/nvim-tree.lua",
-		cmd = { "NvimTreeToggle", "NvimTreeFocus", "NvimTreeRefresh", "NvimTreeFindFile" },
-		dependencies = { "nvim-tree/nvim-web-devicons" },
-		opts = {},
-	},
-
-	-- File finder / picker
-	{
-		"dmtrKovalenko/fff.nvim",
-		build = function()
-			require("fff.download").download_or_build_binary()
-		end,
-		lazy = false, -- the plugin lazy-initialises itself
-		opts = {
-			layout = {
-				prompt_position = "top",
-			},
-			keymaps = {
-				move_up = { "<Up>", "<C-k>" },
-				move_down = { "<Down>", "<C-j>" },
-			},
-		},
-	},
-
 	-- Keymap hint layer
 	{
 		"folke/which-key.nvim",
@@ -74,50 +70,35 @@ return {
 
 	-- Smart window resizing: resize windows with arrow keys
 	{
-		-- dir = "/home/stilux/Data/workspace/neovim-plugins/smart-resizing",
-		"sontungexpt/smart-resizing",
+		dir = "/home/stilux/Data/workspace/neovim-plugins/smart-resizing",
+		-- "sontungexpt/smart-resizing",
 		lazy = false,
 		opts = {},
 	},
 
 	-- Indent guides
-	{
-		"lukas-reineke/indent-blankline.nvim",
-		event = "User FirstFileReady",
-		main = "ibl",
-		opts = {
-			indent = {
-				char = "│",
-			},
-			scope = {
-				char = "│",
-				show_start = false,
-			},
-			exclude = {
-				filetypes = { "alpha", "dashboard", "Trouble", "lazy", "NvimTree", "mason" },
-			},
-		},
-		config = function(_, opts)
-			local hooks = require("ibl.hooks")
-			hooks.register(hooks.type.SCOPE_HIGHLIGHT, hooks.builtin.scope_highlight_from_extmark)
-			require("ibl").setup(opts)
-		end,
-	},
-
-	-- Inline color highlighting: shows background color for color codes (#RRGGBB, rgb(), etc.)
-	{
-		dir = "/home/stilux/Data/workspace/neovim-plugins/witch-colors",
-		-- "sontungexpt/witch-colors",
-		lazy = false,
-		opts = {
-			-- parsers = false,
-			-- providers = {
-			-- lsp = {
-			-- 	enabled = true,
-			-- },
-			-- },
-		},
-	},
+	-- {
+	-- 	"lukas-reineke/indent-blankline.nvim",
+	-- 	event = "User FirstFileReady",
+	-- 	main = "ibl",
+	-- 	opts = {
+	-- 		indent = {
+	-- 			char = "│",
+	-- 		},
+	-- 		scope = {
+	-- 			char = "│",
+	-- 			show_start = false,
+	-- 		},
+	-- 		exclude = {
+	-- 			filetypes = { "alpha", "dashboard", "Trouble", "lazy", "NvimTree", "mason" },
+	-- 		},
+	-- 	},
+	-- 	config = function(_, opts)
+	-- 		local hooks = require("ibl.hooks")
+	-- 		hooks.register(hooks.type.SCOPE_HIGHLIGHT, hooks.builtin.scope_highlight_from_extmark)
+	-- 		require("ibl").setup(opts)
+	-- 	end,
+	-- },
 
 	-- Markdown presentation: renders markdown inside the buffer
 	{

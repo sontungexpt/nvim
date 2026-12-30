@@ -12,15 +12,13 @@ local function do_lazy_events()
 	-- Trigger lazy loading events after UI is ready
 	local boot_grp = api.nvim_create_augroup("__core_lazy_boot__", { clear = true })
 
-	local a1, a2
-
-	a1 = api.nvim_create_autocmd({ "UIEnter", "BufEnter", "BufNewFile" }, {
+	api.nvim_create_autocmd({ "UIEnter", "BufReadPost", "BufNewFile" }, {
 		group = boot_grp,
 		callback = function(args)
 			if args.event == "UIEnter" then
 				vim.g.ui_entered = true
 
-				local ns = api.nvim_create_namespace("__first_key_lazy_loaded__")
+				local ns = api.nvim_create_namespace("__first_key_ready__")
 				vim.on_key(function()
 					vim.on_key(nil, ns)
 					api.nvim_exec_autocmds("User", { pattern = "FirstKeyReady" })
@@ -29,7 +27,7 @@ local function do_lazy_events()
 
 			local bufnr, file = args.buf, args.file
 			if vim.g.ui_entered and file ~= "" and vim.bo[bufnr].buftype ~= "nofile" then
-				api.nvim_del_autocmd(a1)
+				api.nvim_del_autocmd(args.id)
 				api.nvim_exec_autocmds("User", { pattern = "FirstFileReady" })
 				vim.schedule(function() api.nvim_exec_autocmds("FileType", { buffer = bufnr }) end)
 			end
@@ -37,24 +35,15 @@ local function do_lazy_events()
 	})
 
 	-- Detect git repositories for lazy loading
-	a2 = api.nvim_create_autocmd("BufEnter", {
+	api.nvim_create_autocmd("BufReadPost", {
 		group = boot_grp,
 		callback = function(args)
 			local file = args.file
-			if file == "" or vim.bo[args.buf].buftype == "nofile" then return end
-			api.nvim_del_autocmd(a2)
-			uv.spawn("git", {
-				args = { "-C", vim.fs.dirname(file), "rev-parse" },
-				env = nil,
-				cwd = nil,
-				uid = nil,
-				gid = nil,
-				verbatim = false,
-				detached = false,
-				hide = false,
-				stdio = nil,
-			}, function(exit_code)
-				if exit_code == 0 then
+			if file == "" or api.nvim_get_option_value("buftype", { buf = args.buf }) == "nofile" then return end
+
+			api.nvim_del_autocmd(args.id)
+			uv.spawn("git", { args = { "-C", vim.fs.dirname(file), "rev-parse" } }, function(code)
+				if code == 0 then
 					vim.schedule(function() api.nvim_exec_autocmds("User", { pattern = "FirstGitReady" }) end)
 				end
 			end)

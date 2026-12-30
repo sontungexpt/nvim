@@ -14,7 +14,7 @@ local expr = { expr = true }
 -- local remap = { remap = true }
 -- local silent = { silent = true }
 
-local safe_require = function(name) return require("utils.saferequire").safe_require(name) end
+local safe_require = function(name) return require("utils.saferequire")(name) end
 
 M.setup = function()
 	vim.schedule(function()
@@ -36,19 +36,21 @@ M.setup = function()
 		-- map("n", "i", [[strlen(getline('.')) == 0 ? '_cc' : 'i']], 7)
 		set("n", "i", function()
 			local bufnr = api.nvim_get_current_buf()
-			local opts = { buf = bufnr }
-			if not api.nvim_get_option_value("buftype", opts) and api.nvim_get_current_line() == "" then
-				local modified = api.nvim_get_option_value("modified", opts)
-				api.nvim_input(api.nvim_replace_termcodes("_cc", true, true, true))
+			local buf_opts = { buf = bufnr }
+			if api.nvim_get_option_value("buftype", buf_opts) == "" and api.nvim_get_current_line() == "" then
+				local modified = api.nvim_get_option_value("modified", buf_opts)
+				api.nvim_input("_cc")
 				if not modified then
 					vim.defer_fn(function()
-						if api.nvim_buf_is_valid(bufnr) then api.nvim_set_option_value("modified", false, opts) end
+						if api.nvim_buf_is_valid(bufnr) then
+							api.nvim_set_option_value("modified", false, buf_opts)
+						end
 					end, 1)
 				end
-			else
-				api.nvim_command("startinsert")
+				return
 			end
-		end)
+			vim.cmd.startinsert()
+		end, { desc = "Insert (smart indent on empty line)" })
 
 		-- Delete empty lines without writing to registers
 		set("n", "dd", [[match(getline('.'), '^\\s*$') != -1 ? '"_dd' : "dd"]], expr)
@@ -254,7 +256,8 @@ M.setup = function()
 		end, { desc = "Toggle file tree" })
 
 		-- Terminal
-		-- set({ "n", "t" }, "<C-t>", function() safe_require("snacks").terminal() end, { desc = "Toggle terminal" })
+		set({ "n", "t" }, "<C-t>", function() safe_require("snacks").terminal() end, { desc = "Toggle terminal" })
+
 		--
 		--     -- Notifier
 		--     map("n", "<leader>n", function() safe_require("snacks").notifier.show_history() end, { desc = "Notification history" })

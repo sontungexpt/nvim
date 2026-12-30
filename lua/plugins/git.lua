@@ -32,10 +32,11 @@ return {
 			vim.api.nvim_create_autocmd("User", {
 				pattern = { "GitConflictDetected", "GitConflictResolved" },
 				callback = function(args)
+					local name = vim.fs.basename(vim.api.nvim_buf_get_name(args.buf))
 					if args.match == "GitConflictDetected" then
-						require("utils.notify").warn("Conflict detected in " .. args.file)
+						require("utils.notify").warn("Conflict detected in " .. name)
 					else
-						require("utils.notify").info("Conflict resolved in " .. args.file)
+						require("utils.notify").info("Conflict resolved in " .. name)
 					end
 				end,
 			})

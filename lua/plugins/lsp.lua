@@ -11,10 +11,13 @@ return {
         cmd = "LazyDev",
         opts = {
             library = {
-                { path = "lazy.nvim" },
-                { path = "${3rd}/luv/library",                     words = { "vim%.uv" } },
-                { path = "nvim-lspconfig",                         words = { "lspconfig" } },
+                { path = "lazy.nvim",                              words = { "lazy%.nvim" } },
+                -- LuaLS bundled luv types for `vim.uv` (Neovim < 0.12 only; 0.12+ ships vim.uv types)
+                -- { path = "${lua_ls}/luv/library",                  words = { "vim%.uv" } },
+                -- Load nvim-lspconfig's generated types for `lspconfig.settings.*` annotations.
                 { path = "nvim-lspconfig/lua/lspconfig/types/lsp", words = { "lspconfig%.settings%." } },
+                { path = "snacks.nvim",                            words = { "Snacks" } },
+                { path = "blink.cmp",                              words = { "blink.cmp" } },
             },
         },
     },
