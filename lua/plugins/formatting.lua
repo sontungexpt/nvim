@@ -140,8 +140,8 @@ return {
 
                 format_on_save = function(bufnr)
                     if
-                        vim.g.disable_autoformat
-                        or vim.b[bufnr].disable_autoformat
+                        vim.g.autoformat == false
+                        or vim.b[bufnr].autoformat == false
                         or DISABLED_AUTO_FORMAT_FILETYPES[bo[bufnr].filetype]
                     then
                         return
@@ -149,23 +149,20 @@ return {
 
                     return {
                         timeout_ms = FORMAT_TIMEOUT_MS,
-                        lsp_format = "fallback",
                     }
                 end,
 
                 format_after_save = function(bufnr)
                     if
-                        vim.g.disable_autoformat
-                        or vim.b[bufnr].disable_autoformat
+                        vim.g.autoformat == false
+                        or vim.b[bufnr].autoformat == false
                         or DISABLED_AUTO_FORMAT_FILETYPES[bo[bufnr].filetype]
                         or not ENABLED_FORMAT_AFTER_SAVE_FILETYPES[bo[bufnr].filetype]
                     then
                         return
                     end
 
-                    return {
-                        lsp_format = "fallback",
-                    }
+                    return {}
                 end,
 
                 -- ----------------------------------------------------------------
@@ -182,28 +179,27 @@ return {
 
             vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
 
-            api.nvim_create_user_command("ConformToggleAutoFormat", function(args)
-                if args.bang then
-                    vim.b.disable_autoformat = not vim.b.disable_autoformat
+            api.nvim_create_user_command("ConformToggleAutoFormat", function(cmd)
+                if cmd.bang then
+                    vim.b.autoformat = vim.b.autoformat == false
                 else
-                    vim.g.disable_autoformat = not vim.g.disable_autoformat
+                    vim.g.autoformat = vim.g.autoformat == false
                 end
             end, { desc = "Conform toggle auto format", bang = true })
 
-            api.nvim_create_user_command("ConformFormat", function(args)
+            api.nvim_create_user_command("ConformFormat", function(cmd)
                 local range
-                if args.range > 0 then
-                    local end_line = api.nvim_buf_get_lines(0, args.line2 - 1, args.line2, true)[1] or ""
+                if cmd.range > 0 then
+                    local end_line = api.nvim_buf_get_lines(0, cmd.line2 - 1, cmd.line2, true)[1] or ""
                     range = {
-                        start = { args.line1, 0 },
-                        ["end"] = { args.line2, #end_line },
+                        start = { cmd.line1, 0 },
+                        ["end"] = { cmd.line2, #end_line },
                     }
                 end
-                require("conform").format {
+                require("conform").format({
                     async = true,
-                    lsp_format = "fallback",
                     range = range,
-                }
+                })
             end, { range = true, desc = "Format buffer or selected range" })
         end,
     },

@@ -3,11 +3,15 @@ local api, uv = vim.api, vim.uv
 
 local M = {}
 
+--- Print a bold bootstrap message to the command area.
+---@param str string Message to display.
+---@param opts? table Optional nvim_echo options (e.g. `{ err = true }`).
 local function echo(str, opts)
 	vim.cmd.redraw()
 	api.nvim_echo({ { str, "Bold" } }, false, opts)
 end
 
+--- Register one-time User events used to lazy-load plugins on first UI/file/git activity.
 local function do_lazy_events()
 	-- Trigger lazy loading events after UI is ready
 	local boot_grp = api.nvim_create_augroup("__core_lazy_boot__", { clear = true })
@@ -42,8 +46,8 @@ local function do_lazy_events()
 			if file == "" or api.nvim_get_option_value("buftype", { buf = args.buf }) == "nofile" then return end
 
 			api.nvim_del_autocmd(args.id)
-			uv.spawn("git", { args = { "-C", vim.fs.dirname(file), "rev-parse" } }, function(code)
-				if code == 0 then
+			vim.system({ "git", "rev-parse" }, { cwd = vim.fs.dirname(file) }, function(obj)
+				if obj.code == 0 then
 					vim.schedule(function() api.nvim_exec_autocmds("User", { pattern = "FirstGitReady" }) end)
 				end
 			end)
@@ -51,6 +55,8 @@ local function do_lazy_events()
 	})
 end
 
+--- Configure lazy.nvim and trigger bootstrap autocmd events.
+---@param install_path string Filesystem path to the lazy.nvim installation.
 local function do_boot(install_path)
 	vim.opt.rtp:prepend(install_path)
 
@@ -107,12 +113,8 @@ local function do_boot(install_path)
 	do_lazy_events()
 end
 
+--- Ensure lazy.nvim is installed, then boot the plugin system.
 function M.boot()
-	if vim.version().minor < 10 then
-		echo("Error: Bootstrap requires at least nvim 0.10", { err = true })
-		return
-	end
-
 	local install_path = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 
 	if uv.fs_stat(install_path) then

@@ -1,8 +1,7 @@
-local uv = vim.uv or vim.loop
+local sep = package.config:sub(1, 1) == "\\" and ";" or ":"
 
-local sep = (uv.os_uname().sysname == "Windows_NT") and ";" or ":"
+local mason_root = vim.env.MASON or (vim.fn.stdpath("data") .. "/mason")
+vim.env.MASON = mason_root
+local mason_bin = mason_root .. "/bin"
 
-local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
-
-local path = vim.env.PATH or ""
-vim.env.PATH = mason_bin .. sep .. path
+vim.env.PATH = mason_bin .. sep .. vim.env.PATH

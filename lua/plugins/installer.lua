@@ -15,13 +15,14 @@ return {
 		cmd = { "Mason", "MasonLog", "MasonUpdate", "MasonInstall", "MasonUninstall", "MasonUninstallAll" },
 		main = "mason",
 		opts = {
+			install_root_dir = vim.env.MASON,
 			ensure_installed = { "stylua", "shfmt" },
 			ui = {
 				-- border = "single",
 				icons = {
-					package_pending = " ",
-					package_installed = " ",
-					package_uninstalled = "󰅙 ",
+				    package_pending = " ",
+                    package_installed = " ",
+                    package_uninstalled = " ",
 				},
 			},
 		},

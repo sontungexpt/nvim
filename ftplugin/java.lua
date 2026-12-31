@@ -1,7 +1,7 @@
 local ok, jdtls = pcall(require, "jdtls")
 if not ok then return end
 
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 local fs = vim.fs
 local bufnr = vim.api.nvim_get_current_buf()
 local bufname = vim.api.nvim_buf_get_name(bufnr)
@@ -30,7 +30,7 @@ local MIN_RUNNER = 25 -- JDK used to RUN jdtls (jdtls 1.63 requires 25+)
 local MIN_RUNTIME = 8 -- JDKs offered to jdtls for compiling projects
 
 local function build_env()
-	local packages = require("mason.settings").current.install_root_dir .. "/packages"
+	local packages = vim.env.MASON .. "/packages"
 	local jdtls_path = packages .. "/jdtls"
 
 	if not isdir(jdtls_path .. "/plugins") then return nil, "jdtls not found — run :MasonInstall jdtls" end
@@ -44,12 +44,16 @@ local function build_env()
 	end
 	if not jar then return nil, "jdtls launcher jar not found — run :MasonInstall jdtls" end
 
-	local sysname = uv.os_uname().sysname
-	local os_name = sysname == "Linux" and "linux" or sysname == "Darwin" and "mac" or "win"
+	local uname = uv.os_uname()
+	local os_name = (uname.sysname == "Linux" and "linux") or (uname.sysname == "Darwin" and "mac") or "win"
 	local exe = os_name == "win" and ".exe" or ""
+	local config_dir = "config_" .. os_name
+	if (uname.machine == "aarch64" or uname.machine == "arm64") and isdir(jdtls_path .. "/" .. config_dir .. "_arm") then
+		config_dir = config_dir .. "_arm"
+	end
 
 	-- ---------- JDK discovery ----------
-	local home_dir = vim.env.HOME or vim.env.USERPROFILE or ""
+	local home_dir = uv.os_homedir() or vim.env.HOME or ""
 
 	local function env_or(name, fallback)
 		local v = vim.env[name]
@@ -98,7 +102,6 @@ local function build_env()
 		return true
 	end
 
-	--- "21.0.5" -> { 21, 0, 5 }
 	local function version_parts(v)
 		local parts = {}
 		for n in v:gmatch("%d+") do
@@ -107,14 +110,12 @@ local function build_env()
 		return parts
 	end
 
-	--- { 1, 8, 0, 392 } -> 8 ; { 21, 0, 5 } -> 21
 	local function major_of(parts)
-		if not parts or not parts[1] then return nil end
-		if parts[1] == 1 then return parts[2] end
-		return parts[1]
+		local first = parts and parts[1]
+		if not first then return nil end
+		return first == 1 and parts[2] or first
 	end
 
-	-- Reading `release` is instant; no process is spawned
 	local function parts_from_release(home)
 		local f = io.open(home .. "/release", "r")
 		if not f then return nil end
@@ -124,25 +125,20 @@ local function build_env()
 		return v and version_parts(v) or nil
 	end
 
-	local function major_from_name(dirname)
-		local lower = dirname:lower()
-		local m = lower:match("java%-(%d+)")
-			or lower:match("jdk%-(%d+)")
-			or lower:match("jdk(%d+)")
-			or lower:match("jre%-(%d+)")
+	local function major_from_name(name)
+		local lower = name:lower()
+		local m = lower:match("java%-(%d+)") or lower:match("jdk%-(%d+)") or lower:match("jdk(%d+)") or lower:match("jre%-(%d+)")
 		if m then return tonumber(m) end
 		local v = lower:match("(%d+%.%d+%.%d+)")
 		return v and major_of(version_parts(v)) or nil
 	end
 
 	local jdks, seen = {}, {}
+
 	local function add_jdk(path, from_env)
-		local real = uv.fs_realpath(path) -- resolves symlinks (e.g. sdkman "current", jenv)
+		local real = uv.fs_realpath(path)
 		if not real then return end
-		local home = real
-		if uv.fs_stat(real .. "/Contents/Home/bin/java") then -- macOS bundle layout
-			home = real .. "/Contents/Home"
-		end
+		local home = uv.fs_stat(real .. "/Contents/Home/bin/java") and (real .. "/Contents/Home") or real
 		if seen[home] or not is_valid_jdk(home) then return end
 
 		local parts = parts_from_release(home)
@@ -150,19 +146,27 @@ local function build_env()
 		if not major or major < MIN_RUNTIME then return end
 
 		seen[home] = true
-		jdks[#jdks + 1] = {
-			path = home,
-			major = major,
-			parts = parts or { major },
-			from_env = from_env or false,
-		}
+		jdks[#jdks + 1] = { path = home, major = major, parts = parts or { major }, from_env = from_env or false }
+	end
+
+	local function looks_like_jdk_name(name)
+		local lower = name:lower()
+		if lower:find("jdk") or lower:find("java") or lower:find("jre") or lower:find("temurin") or lower:find("corretto")
+			or lower:find("zulu") or lower:find("graal") or lower:find("openjdk") or lower:find("liberica")
+			or lower:find("semeru") or lower:find("sapmachine") or lower:find("dragonwell") or lower:find("microsoft")
+		then
+			return true
+		end
+		return lower:find("%d") ~= nil
 	end
 
 	if vim.env.JAVA_HOME and vim.env.JAVA_HOME ~= "" then add_jdk(vim.env.JAVA_HOME, true) end
 	for _, root in ipairs(search_roots) do
 		if isdir(root) then
 			for name, typ in fs.dir(root) do
-				if typ == "directory" or typ == "link" then add_jdk(root .. "/" .. name) end
+				if (typ == "directory" or typ == "link") and looks_like_jdk_name(name) then
+					add_jdk(root .. "/" .. name)
+				end
 			end
 		end
 	end
@@ -227,7 +231,7 @@ local function build_env()
 	return {
 		jar = jar,
 		jdtls_path = jdtls_path,
-		os_name = os_name,
+		config_dir = config_dir,
 		runtimes = runtimes,
 		java_path = runner.path .. "/bin/java" .. exe,
 		java_major = runner.major,
@@ -297,7 +301,7 @@ local cmd = {
 	"-jar",
 	env.jar,
 	"-configuration",
-	env.jdtls_path .. "/config_" .. env.os_name,
+	env.jdtls_path .. "/" .. env.config_dir,
 	"-data",
 	workspace_dir,
 }

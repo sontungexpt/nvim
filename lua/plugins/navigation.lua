@@ -40,7 +40,7 @@ return {
 				buf_map("n", "W", api.tree.collapse_all, "Collapse all")
 				buf_map("n", "E", api.tree.expand_all, "Expand all")
 				buf_map("n", "O", api.node.run.system, "Run system")
-				buf_map("n", "i", api.node.show_info_popup, "Info")
+				buf_map("n", "K", api.node.show_info_popup, "Info")
 
 				-- File operations
 				buf_map("n", "a", api.fs.create, "Create")
