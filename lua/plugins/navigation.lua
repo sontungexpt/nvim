@@ -24,7 +24,7 @@ return {
 				buf_map("n", "P", api.node.navigate.parent, "Parent directory")
 				buf_map("n", "h", api.node.navigate.parent_close, "Close directory")
 				buf_map("n", "-", api.tree.change_root_to_parent, "Up")
-				buf_map("n", ".", api.tree.change_root_to_node, "CD")
+				buf_map("n", "cd", api.tree.change_root_to_node, "CD")
 				buf_map("n", "gg", api.node.navigate.sibling.first, "First sibling")
 				buf_map("n", "G", api.node.navigate.sibling.last, "Last sibling")
 				buf_map("n", ">", api.node.navigate.sibling.next, "Next sibling")
@@ -142,6 +142,15 @@ return {
 		end,
 	},
 
+	-- Jump/search
+	{
+		"folke/flash.nvim",
+		event = "User FirstKeyReady",
+		-- event = "VeryLazy",
+		---@type Flash.Config
+		opts = {},
+	},
+
 	-- File finder / picker
 	{
 		"dmtrKovalenko/fff.nvim",
@@ -166,5 +175,12 @@ return {
 				move_down = { "<Down>", "<C-j>" },
 			},
 		},
+	},
+
+	-- Search/replace
+	{
+		"MagicDuck/grug-far.nvim",
+		cmd = { "GrugFar", "GrugFarWithin" },
+		opts = {},
 	},
 }

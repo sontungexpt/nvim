@@ -47,7 +47,7 @@ M.setup = function()
                 end
                 return
             end
-            vim.cmd.startinsert()
+            api.nvim_command("startinsert")
         end, { desc = "Insert (smart indent on empty line)" })
 
         -- Delete empty lines without writing to registers
@@ -94,11 +94,11 @@ M.setup = function()
 
         -- Resize Buffer
         local resizer_opts = { behavior = "edge-mirrored" }
-        set("n", "<A-l>", function() safe_require("smart-resizing").increase("width", resizer_opts) end)
-        set("n", "<A-h>", function() safe_require("smart-resizing").decrease("width", resizer_opts) end)
+        set("n", "<A-l>", function() safe_require("smart-resizing").increase("width", resizer_opts) end, { desc = "Increase buffer width" })
+        set("n", "<A-h>", function() safe_require("smart-resizing").decrease("width", resizer_opts) end, { desc = "Decrease buffer width" })
 
-        set("n", "<A-j>", function() safe_require("smart-resizing").increase("height", resizer_opts) end)
-        set("n", "<A-k>", function() safe_require("smart-resizing").decrease("height", resizer_opts) end)
+        set("n", "<A-j>", function() safe_require("smart-resizing").increase("height", resizer_opts) end, { desc = "Increase buffer height" })
+        set("n", "<A-k>", function() safe_require("smart-resizing").decrease("height", resizer_opts) end, { desc = "Decrease buffer height" })
 
         --Make all windows (almost) equally high and wide
         set("n", "=", "<C-W>=")
@@ -108,16 +108,16 @@ M.setup = function()
         --Change the layout to vertical
         set("n", "gs", "<C-w>t<C-w>K", { desc = "Change the layout to horizontally" })
 
-        -- Split horizontally
-        set("n", "<A-s>", "<cmd>split<CR>")
-        -- Split vertically
-        set("n", "<A-v>", "<cmd>vsplit<CR>")
-
-        --Move between windows
-        set("n", "<C-h>", "<C-w>h")
-        set("n", "<C-j>", "<C-w>j")
-        set("n", "<C-k>", "<C-w>k")
-        set("n", "<C-l>", "<C-w>l")
+        -- -- Split horizontally
+        -- set("n", "<A-s>", "<C-w>s")
+        -- -- Split vertically
+        -- set("n", "<A-v>", "<C-w>v")
+        -- --
+        -- Move between windows
+        -- set("n", "<C-h>", "<C-w>h")
+        -- set("n", "<C-j>", "<C-w>j")
+        -- set("n", "<C-k>", "<C-w>k")
+        -- set("n", "<C-l>", "<C-w>l")
 
         --Swap up one row
         set("n", "<A-Up>", "<cmd>m .-2<CR>==")
@@ -134,7 +134,7 @@ M.setup = function()
         set({ "n", "i", "x", "c" }, "<C-b>", function()
             local filetype = api.nvim_get_option_value("filetype", { buf = 0 })
             if vim.tbl_contains({ "TelescopePrompt", "lazy", "mason" }, filetype) then
-                vim.cmd.normal { "<C-b>", bang = true }
+                api.nvim_cmd({ cmd = "normal", bang = true, args = { "<C-b>" } }, {})
             else
                 pcall(api.nvim_command, "NvimTreeToggle")
             end
@@ -159,7 +159,7 @@ M.setup = function()
         --     map("n", "<Leader>ft", "<cmd>TodoTelescope<cr>", "Find todo comments")
         --
         ------------------------------ Git conflict ------------------------------
-        set("n", "<Leader>qfc", "<cmd>GitConflictListQf<cr>", { desc = "Git conflict quickfix" })
+        -- set("n", "<Leader>qfc", "<cmd>GitConflictListQf<cr>", { desc = "Git conflict quickfix" })
 
         --         set("n", "[t", function()
         --             safe_require("todo-comments").jump_prev()
@@ -178,7 +178,7 @@ M.setup = function()
         --         end, { desc = "Todo comment next error or warning" })
 
         ------------------------------ ccc ------------------------------
-        set({ "n", "i" }, "<A-c>", "<cmd>CccPick<cr>", { desc = "Color picker" })
+        -- set({ "n", "i" }, "<A-c>", "<cmd>CccPick<cr>", { desc = "Color picker" })
 
         ------------------------------ ufo ------------------------------
         -- set("n", "zR", "<cmd>lua require('ufo').openAllFolds()<CR>", { desc = "Open all folds" })
@@ -239,6 +239,12 @@ M.setup = function()
         )
 
         ------------------------------ Snacks ------------------------------
+        -- Flash
+        set({ "n", "x", "o" }, "s", function() require("flash").jump() end, { desc = "Flash" })
+        set({ "n", "x", "o" }, "S", function() require("flash").treesitter() end, { desc = "Flash Treesitter" })
+        set("o", "r", function() require("flash").remote() end, { desc = "Remote Flash" })
+        set({ "o", "x" }, "R", function() require("flash").treesitter_search() end, { desc = "Treesitter Search" })
+
         -- Picker
         -- set("n", "<C-p>", function() safe_require("snacks").picker.files() end, { desc = "Find files" })
         --     map("n", "<leader>f", function() safe_require("snacks").picker.files() end, { desc = "Find files" })
@@ -250,6 +256,16 @@ M.setup = function()
 
         -- Terminal
         set({ "n", "t" }, "<C-t>", function() require("core.keymap.terminal").toggle() end, { desc = "Toggle terminal" })
+
+        -- Keep window movement consistent with normal mode
+        -- TRADEOFF: If you use this, the default <C-w> deletion behavior of terminal will be overridden.
+        set("t", "<C-w>", function()
+            local key = vim.fn.getcharstr()
+            if (key == "h" or key == "j" or key == "k" or key == "l") and vim.fn.winnr(key) ~= vim.fn.winnr() then
+                return "<C-\\><C-n><C-w>" .. key
+            end
+            return ""
+        end, { expr = true, desc = "Window move" })
     end)
 end
 
@@ -274,33 +290,33 @@ autocmd("LspAttach", {
         local bufnr = args.buf
         local function buf_map(mode, lhs, rhs, desc) set(mode, lhs, rhs, { buffer = bufnr, desc = desc }) end
 
-        -- LSP navigation
+        -- No Neovim builtin LSP mapping for definition/declaration (gd/gD are Vim declaration motions), so map them.
         buf_map("n", "gd", lsp.buf.definition, "Goto Definition")
         buf_map("n", "gD", lsp.buf.declaration, "Goto Declaration")
-        buf_map("n", "gr", lsp.buf.references, "References")
-        buf_map("n", "gI", lsp.buf.implementation, "Goto Implementation")
-        buf_map("n", "gy", lsp.buf.type_definition, "Goto Type Definition")
 
-        buf_map("n", "K", lsp.buf.hover, "Hover")
-        buf_map("n", "gK", lsp.buf.signature_help, "Signature Help")
-        -- LSP actions
+        -- builtin
+        -- buf_map("n", "K", lsp.buf.hover, "Hover")
+        -- buf_map("i", "<C-s>", lsp.buf.signature_help, "Signature Help")
+        -- buf_map({ "n", "v" }, "gra", lsp.buf.code_action, "Code Action")
+        -- buf_map("n", "grn", lsp.buf.rename, "Rename")
+        -- buf_map("n", "grr", lsp.buf.references, "References")
+        -- buf_map("n", "gri", lsp.buf.implementation, "Implementation")
+        -- buf_map("n", "grt", lsp.buf.type_definition, "Type Definition")
+        -- buf_map("n", "gO", lsp.buf.document_symbol, "Document Symbols")
 
-        buf_map("n", "<leader>ca", lsp.buf.code_action, "Code Action")
-        buf_map("n", "<leader>cr", lsp.buf.rename, "Rename")
-        buf_map("n", "<leader>ss", lsp.buf.document_symbol, "Document Symbols")
-
-        -- Diagnostics
-        buf_map("n", "<leader>cd", vim.diagnostic.open_float, "Line Diagnostics")
-
-        buf_map("n", "]d", function() vim.diagnostic.jump { count = 1 } end, "Diagnostic: Next")
-        buf_map("n", "[d", function() vim.diagnostic.jump { count = -1 } end, "Diagnostic: Previous")
+        -- builtin
+        -- buf_map("n", "<C-w>d", vim.diagnostic.open_float, "Diagnostic Float")
+        -- buf_map("n", "]d", function() vim.diagnostic.jump({ count = 1 }) end, "Next Diagnostic")
+        -- buf_map("n", "[d", function() vim.diagnostic.jump({ count = -1 }) end, "Prev Diagnostic")
+        -- buf_map("n", "]D", function() vim.diagnostic.jump({ count = math.huge, wrap = false }) end, "Last Diagnostic")
+        -- buf_map("n", "[D", function() vim.diagnostic.jump({ count = -math.huge, wrap = false }) end, "First Diagnostic")
 
         buf_map(
             "n",
             "]e",
             function()
                 vim.diagnostic.jump {
-                    count = 1,
+                    count = vim.v.count1,
                     severity = vim.diagnostic.severity.ERROR,
                 }
             end,
@@ -311,7 +327,7 @@ autocmd("LspAttach", {
             "[e",
             function()
                 vim.diagnostic.jump {
-                    count = -1,
+                    count = -vim.v.count1,
                     severity = vim.diagnostic.severity.ERROR,
                 }
             end,
@@ -323,7 +339,7 @@ autocmd("LspAttach", {
             "]w",
             function()
                 vim.diagnostic.jump {
-                    count = 1,
+                    count = vim.v.count1,
                     severity = vim.diagnostic.severity.WARN,
                 }
             end,
@@ -334,7 +350,7 @@ autocmd("LspAttach", {
             "[w",
             function()
                 vim.diagnostic.jump {
-                    count = -1,
+                    count = -vim.v.count1,
                     severity = vim.diagnostic.severity.WARN,
                 }
             end,
@@ -342,19 +358,19 @@ autocmd("LspAttach", {
         )
 
         -- JDTLS
-        if vim.bo[bufnr].filetype == "java" and client.name == "jdtls" then
+        if vim.api.nvim_get_option_value("filetype", { buf = bufnr }) == "java" and client.name == "jdtls" then
             local ok, jdtls = pcall(require, "jdtls")
             if not ok then return end
 
-            buf_map("n", "<leader>co", jdtls.organize_imports, "Organize Imports")
+            buf_map("n", "gro", jdtls.organize_imports, "Organize Imports")
 
-            -- Rarely used so just comment for now
-            -- buf_map("v", "<leader>ev", jdtls.extract_variable, "Extract Variable")
-            -- buf_map("v", "<leader>ec", jdtls.extract_constant, "Extract Constant")
-            -- buf_map("v", "<leader>em", jdtls.extract_method, "Extract Method")
-            -- buf_map("n", "<leader>tc", jdtls.test_class, "Test Class")
-            -- buf_map("n", "<leader>tm", jdtls.test_nearest_method, "Test Nearest Method")
-            -- buf_map("n", "<leader>up", jdtls.update_project_config, "Update Project Config")
+            -- Rarely used (JDTLS)
+            -- buf_map("v", "grv", jdtls.extract_variable, "Extract Variable")
+            -- buf_map("v", "grc", jdtls.extract_constant, "Extract Constant")
+            -- buf_map("v", "grm", jdtls.extract_method, "Extract Method")
+            -- buf_map("n", "grC", jdtls.test_class, "Test Class")
+            -- buf_map("n", "grM", jdtls.test_nearest_method, "Test Nearest Method")
+            -- buf_map("n", "gru", jdtls.update_project_config, "Update Project Config")
         end
     end,
 })
@@ -363,8 +379,8 @@ autocmd({ "BufWinEnter", "CmdwinEnter" }, {
     group = group,
     desc = "Make q close special buffers",
     callback = function(args)
-        if
-            args.event == "BufWinEnter" and not vim.list_contains({ "help", "nofile", "quickfix" }, vim.bo[args.buf].buftype)
+        if args.event == "BufWinEnter"
+            and not vim.list_contains({ "help", "nofile", "quickfix" }, vim.bo[args.buf].buftype)
         then
             return
         end
@@ -378,14 +394,14 @@ M.gitsigns = function(bufnr)
     -- Navigation
     buf_map("n", "]g", function()
         if vim.wo.diff then
-            vim.cmd.normal { "]g", bang = true }
+            api.nvim_cmd({ cmd = "normal", bang = true, args = { "]g" } }, {})
         else
             safe_require("gitsigns").nav_hunk("next")
         end
     end, "Gitsigns next hunk")
     buf_map("n", "[g", function()
         if vim.wo.diff then
-            vim.cmd.normal { "[g", bang = true }
+            api.nvim_cmd({ cmd = "normal", bang = true, args = { "[g" } }, {})
         else
             safe_require("gitsigns").nav_hunk("prev")
         end

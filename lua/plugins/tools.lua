@@ -17,7 +17,7 @@ return {
 	-- 			dependencies = { "nvim-treesitter/nvim-treesitter" },
 	-- 			opts = {
 	-- 				enable_autocmd = false,
-	-- 				config = {
+	-- 				{
 	-- 					lua = "-- %s",
 	-- 				},
 	-- 			},
@@ -57,18 +57,38 @@ return {
 		},
 	},
 
-	-- Flash: enhanced search and motion with labels (s, S, f, F, t, T, etc.)
-	-- {
-	--   "folke/flash.nvim",
-	--   event = "VeryLazy",
-	--   ---@type Flash.Config
-	--   opts = {},
-	--   keys = {
-	--     { "s", mode = { "n", "x", "o" }, function() require("flash").jump() end, desc = "Flash" },
-	--     { "S", mode = { "n", "x", "o" }, function() require("flash").treesitter() end, desc = "Flash Treesitter" },
-	--     { "r", mode = "o", function() require("flash").remote() end, desc = "Remote Flash" },
-	--     { "R", mode = { "o", "x" }, function() require("flash").treesitter_search() end, desc = "Flash Treesitter Search" },
-	--     { "<c-s>", mode = { "c" }, function() require("flash").toggle() end, desc = "Toggle Flash Search" },
-	--   },
-	-- },
+	-- Session persistence
+	{
+		"folke/persistence.nvim",
+		event = "BufReadPre",
+		opts = {},
+		config = function(_, opts)
+		    local persistence = require("persistence")
+			persistence.setup(opts)
+
+			local command = {
+				load = persistence.load,
+				select = persistence.select,
+				last = function() persistence.load({ last = true }) end,
+				stop = persistence.stop,
+			}
+
+			vim.api.nvim_create_user_command("Persistence", function(opts)
+				local fn = command[opts.fargs[1]]
+				if not fn then
+					vim.notify("Persistence: unknown subcommand `" .. tostring(opts.fargs[1]) .. "`", vim.log.levels.WARN)
+					return
+				end
+				fn()
+			end, {
+				nargs = 1,
+				complete = function()
+					local keys = vim.tbl_keys(command)
+					table.sort(keys)
+					return keys
+				end,
+				desc = "Persistence session commands",
+			})
+		end,
+	},
 }

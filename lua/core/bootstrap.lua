@@ -7,7 +7,7 @@ local M = {}
 ---@param str string Message to display.
 ---@param opts? table Optional nvim_echo options (e.g. `{ err = true }`).
 local function echo(str, opts)
-	vim.cmd.redraw()
+    api.nvim_command("redraw")
 	api.nvim_echo({ { str, "Bold" } }, false, opts)
 end
 
@@ -122,7 +122,7 @@ function M.boot()
 		return
 	end
 
-	echo("  Installing lazy.nvim and plugins ...")
+	echo("Installing lazy.nvim and plugins ...")
 	vim.system(
 		{
 			"git",

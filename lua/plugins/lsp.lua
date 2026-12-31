@@ -24,7 +24,6 @@ return {
 
     {
         "neovim/nvim-lspconfig",
-        cmd = { "LspInfo" },
         event = "User FirstFileReady",
         opts = {
             servers = {
@@ -183,7 +182,9 @@ return {
             -- so we only need to call vim.lsp.config() when there are per-server overrides.
             for name, server_opts in pairs(opts.servers) do
                 if server_opts ~= false then
-                    if type(server_opts) == "table" then lsp.config(name, server_opts) end
+                    if type(server_opts) == "table" and next(server_opts) ~= nil then
+                        lsp.config(name, server_opts)
+                    end
 
                     lsp.enable(name)
                 end
