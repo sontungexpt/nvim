@@ -389,6 +389,8 @@ autocmd({ "BufWinEnter", "CmdwinEnter" }, {
 })
 
 M.gitsigns = function(bufnr)
+    local gs = require("gitsigns")
+
     local function buf_map(mode, lhs, rhs, desc)
         set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
     end
@@ -398,35 +400,35 @@ M.gitsigns = function(bufnr)
         if vim.wo.diff then
             api.nvim_cmd({ cmd = "normal", bang = true, args = { "]c" } }, {})
         else
-            safe_require("gitsigns").nav_hunk("next")
+            gs.nav_hunk("next")
         end
-    end, "Next hunk")
+    end, "Next Git hunk")
     buf_map("n", "[g", function()
         if vim.wo.diff then
             api.nvim_cmd({ cmd = "normal", bang = true, args = { "[c" } }, {})
         else
-            safe_require("gitsigns").nav_hunk("prev")
+            gs.nav_hunk("prev")
         end
-    end, "Prev hunk")
+    end, "Previous Git hunk")
 
     -- Actions
-    buf_map("n", "<leader>gs", function() safe_require("gitsigns").stage_hunk() end, "Stage hunk")
+    buf_map("n", "<leader>gs", gs.stage_hunk, "Stage current hunk")
     buf_map("x", "<leader>gs", function()
-        safe_require("gitsigns").stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
-    end, "Stage hunk")
-    buf_map("n", "<leader>gS", function() safe_require("gitsigns").stage_buffer() end, "Stage buffer")
+        gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
+    end, "Stage selected lines")
+    buf_map("n", "<leader>gS", gs.stage_buffer, "Stage entire file")
 
-    buf_map("n", "<leader>gr", function() safe_require("gitsigns").reset_hunk() end, "Reset hunk")
+    buf_map("n", "<leader>gr", gs.reset_hunk, "Reset current hunk")
     buf_map("x", "<leader>gr", function()
-        safe_require("gitsigns").reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
-    end, "Reset hunk")
-    buf_map("n", "<leader>gR", function() safe_require("gitsigns").reset_buffer() end, "Reset buffer")
+        gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
+    end, "Reset selected lines")
+    buf_map("n", "<leader>gR", gs.reset_buffer, "Reset entire file")
 
-    buf_map("n", "<leader>gu", function() safe_require("gitsigns").undo_stage_hunk() end, "Undo stage hunk")
-    buf_map("n", "<leader>gp", function() safe_require("gitsigns").preview_hunk() end, "Preview hunk")
-    buf_map("n", "<leader>gb", function() safe_require("gitsigns").toggle_current_line_blame() end, "Blame line")
-    buf_map("n", "<leader>gd", function() safe_require("gitsigns").diffthis() end, "Diff this")
-    buf_map("n", "<leader>gD", function() safe_require("gitsigns").diffthis("~") end, "Diff this (~)")
+    buf_map("n", "<leader>gu", gs.undo_stage_hunk, "Undo last staged hunk")
+    buf_map("n", "<leader>gp", gs.preview_hunk, "Preview hunk changes")
+    buf_map("n", "<leader>gb", gs.toggle_current_line_blame, "Toggle line blame")
+    buf_map("n", "<leader>gd", gs.diffthis, "Diff file vs index")
+    buf_map("n", "<leader>gD", function() gs.diffthis("~") end, "Diff file vs last commit")
 end
 
 return M
