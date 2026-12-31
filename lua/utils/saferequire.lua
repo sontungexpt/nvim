@@ -27,7 +27,6 @@ M.require = function(name)
     return EMPTY_MODULE
 end
 
-
 return setmetatable(M, {
     __call = function(_, name)
         return M.require(name)

@@ -14,11 +14,13 @@ return {
 			rename = { enabled = true },
 			terminal = {
 				enabled = true,
+				stack = true,
 				win = {
 					position = "bottom",
-					height = 0.5,
+					height = 0.55,
 					wo = {
-						winbar = "",
+						winbar = "   Terminal: #%{b:snacks_terminal.id}",
+						winhighlight = "WinBar:StatusLine,WinBarNC:StatusLineNC",
 					},
 				},
 			},
