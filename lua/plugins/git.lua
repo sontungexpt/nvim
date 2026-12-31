@@ -18,7 +18,7 @@ return {
 			current_line_blame_opts = {
 				virt_text_pos = "right_align",
 				delay = 500,
-				ignore_whitespace = false,
+				-- ignore_whitespace = false,
 			},
 			current_line_blame = true,
 			current_line_blame_formatter = "<author>, <author_time:%d-%m-%Y> - <summary>",
@@ -28,7 +28,24 @@ return {
 	{
 		"akinsho/git-conflict.nvim",
 		event = "User FirstGitReady",
-		opts = function()
+		opts = {
+			default_mappings = {
+				ours = "o",
+				theirs = "t",
+				none = "0",
+				both = "b",
+				next = "]c",
+				prev = "[c",
+			},
+			disable_diagnostics = true,
+			highlights = {
+				incoming = "DiffText",
+				current = "DiffAdd",
+			},
+		},
+		config = function(_, opts)
+			require("git-conflict").setup(opts)
+
 			vim.api.nvim_create_autocmd("User", {
 				pattern = { "GitConflictDetected", "GitConflictResolved" },
 				callback = function(args)
@@ -40,21 +57,6 @@ return {
 					end
 				end,
 			})
-			return {
-				default_mappings = {
-					ours = "o",
-					theirs = "t",
-					none = "0",
-					both = "b",
-					next = "]c",
-					prev = "[c",
-				},
-				disable_diagnostics = true,
-				highlights = {
-					incoming = "DiffText",
-					current = "DiffAdd",
-				},
-			}
 		end,
 	},
 }

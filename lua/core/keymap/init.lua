@@ -389,44 +389,44 @@ autocmd({ "BufWinEnter", "CmdwinEnter" }, {
 })
 
 M.gitsigns = function(bufnr)
-    local buf_map = function(mode, key, map_to, desc) set(mode, key, map_to, { buffer = bufnr, desc = desc }) end
+    local function buf_map(mode, lhs, rhs, desc)
+        set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
+    end
 
-    -- Navigation
+    -- Hunk navigation (fallback to Vim diff jumps in diff mode)
     buf_map("n", "]g", function()
         if vim.wo.diff then
-            api.nvim_cmd({ cmd = "normal", bang = true, args = { "]g" } }, {})
+            api.nvim_cmd({ cmd = "normal", bang = true, args = { "]c" } }, {})
         else
             safe_require("gitsigns").nav_hunk("next")
         end
-    end, "Gitsigns next hunk")
+    end, "Next hunk")
     buf_map("n", "[g", function()
         if vim.wo.diff then
-            api.nvim_cmd({ cmd = "normal", bang = true, args = { "[g" } }, {})
+            api.nvim_cmd({ cmd = "normal", bang = true, args = { "[c" } }, {})
         else
             safe_require("gitsigns").nav_hunk("prev")
         end
-    end, "Gitsigns previous hunk")
+    end, "Prev hunk")
 
-    buf_map("n", "<leader>gs", function() safe_require("gitsigns").stage_hunk() end, "Gitsigns stage hunk")
-    buf_map(
-        "x",
-        "<leader>gs",
-        function() safe_require("gitsigns").stage_hunk { vim.fn.line("."), vim.fn.line("v") } end,
-        "Gitsigns stage hunk"
-    )
+    -- Actions
+    buf_map("n", "<leader>gs", function() safe_require("gitsigns").stage_hunk() end, "Stage hunk")
+    buf_map("x", "<leader>gs", function()
+        safe_require("gitsigns").stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
+    end, "Stage hunk")
+    buf_map("n", "<leader>gS", function() safe_require("gitsigns").stage_buffer() end, "Stage buffer")
+
     buf_map("n", "<leader>gr", function() safe_require("gitsigns").reset_hunk() end, "Reset hunk")
-    buf_map(
-        "x",
-        "<leader>gr",
-        function() safe_require("gitsigns").reset_hunk { vim.fn.line("."), vim.fn.line("v") } end,
-        "Gitsigns reset hunk"
-    )
-    buf_map("n", "<leader>gu", function() safe_require("gitsigns").undo_stage_hunk() end, "Gitsigns undo stage hunk")
-    buf_map("n", "<leader>gR", function() safe_require("gitsigns").reset_buffer() end, "Gitsigns reset buffer")
-    buf_map("n", "<leader>gp", function() safe_require("gitsigns").preview_hunk() end, "Gitsigns preview hunk")
-    buf_map("n", "<leader>gb", function() safe_require("gitsigns").toggle_current_line_blame() end, "Gitsigns blame line")
-    buf_map("n", "<leader>gd", function() safe_require("gitsigns").diffthis() end, "Gitsigns diff this")
-    buf_map("n", "<leader>gD", function() safe_require("gitsigns").diffthis("~") end, "Gitsigns diff this")
+    buf_map("x", "<leader>gr", function()
+        safe_require("gitsigns").reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
+    end, "Reset hunk")
+    buf_map("n", "<leader>gR", function() safe_require("gitsigns").reset_buffer() end, "Reset buffer")
+
+    buf_map("n", "<leader>gu", function() safe_require("gitsigns").undo_stage_hunk() end, "Undo stage hunk")
+    buf_map("n", "<leader>gp", function() safe_require("gitsigns").preview_hunk() end, "Preview hunk")
+    buf_map("n", "<leader>gb", function() safe_require("gitsigns").toggle_current_line_blame() end, "Blame line")
+    buf_map("n", "<leader>gd", function() safe_require("gitsigns").diffthis() end, "Diff this")
+    buf_map("n", "<leader>gD", function() safe_require("gitsigns").diffthis("~") end, "Diff this (~)")
 end
 
 return M
