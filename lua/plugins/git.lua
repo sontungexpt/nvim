@@ -5,6 +5,8 @@ return {
 	{
 		"lewis6991/gitsigns.nvim",
 		event = "User FirstGitReady",
+		---@module 'gitsigns'
+		---@type Gitsigns.Config
 		opts = {
 			signs = {
 				add = { text = "+" },
@@ -26,37 +28,27 @@ return {
 		},
 	},
 	{
-		"akinsho/git-conflict.nvim",
+		"niekdomi/conflict.nvim",
 		event = "User FirstGitReady",
+		---@module 'conflict'
+		---@type ConflictConfig
 		opts = {
 			default_mappings = {
-				ours = "o",
-				theirs = "t",
-				none = "0",
+				current = "o",
+				incoming = "t",
 				both = "b",
+				base = "B",
+				none = "0",
 				next = "]c",
 				prev = "[c",
 			},
+			show_actions = true,
 			disable_diagnostics = true,
 			highlights = {
-				incoming = "DiffText",
 				current = "DiffAdd",
+				incoming = "DiffText",
+				ancestor = "DiffChange",
 			},
 		},
-		config = function(_, opts)
-			require("git-conflict").setup(opts)
-
-			vim.api.nvim_create_autocmd("User", {
-				pattern = { "GitConflictDetected", "GitConflictResolved" },
-				callback = function(args)
-					local name = vim.fs.basename(vim.api.nvim_buf_get_name(args.buf))
-					if args.match == "GitConflictDetected" then
-						require("utils.notify").warn("Conflict detected in " .. name)
-					else
-						require("utils.notify").info("Conflict resolved in " .. name)
-					end
-				end,
-			})
-		end,
 	},
 }

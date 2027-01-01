@@ -92,6 +92,8 @@ return {
         "ravitemer/mcphub.nvim",
         cmd = { "MCPHub" },
         build = "bundled_build.lua", -- Installs/verifies the pinned mcp-hub binary
+        ---@module 'mcphub'
+        ---@type MCPHub.Config
         opts = {
             use_bundled_binary = true,
         },
@@ -115,6 +117,9 @@ return {
         opts = {
             interactions = {
                 chat = {
+                    adapter = "opencode", -- default: opencode | cline_cli | gemini_cli | codex | copilot_acp
+                },
+                inline = {
                     adapter = "opencode", -- default: opencode | cline_cli | gemini_cli | codex | copilot_acp
                 },
             },

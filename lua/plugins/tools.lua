@@ -34,6 +34,8 @@ return {
 	{
 		"folke/ts-comments.nvim",
 		event = "User FirstKeyReady",
+		---@module 'ts-comments'
+		---@type TSCommentsOptions
 		opts = {},
 	},
 
@@ -49,6 +51,8 @@ return {
 		-- "sontungexpt/url-open",
 		dir = "/home/stilux/Data/workspace/neovim-plugins/url-open",
 		lazy = false,
+		---@module 'url-open'
+		---@type url-open.Options
 		opts = {
 			confirm = {
 				-- enabled = false,
@@ -61,33 +65,36 @@ return {
 	{
 		"folke/persistence.nvim",
 		event = "BufReadPre",
+		---@module 'persistence'
+		---@type Persistence.Config
 		opts = {},
 		config = function(_, opts)
-		    local persistence = require("persistence")
+			local persistence = require("persistence")
 			persistence.setup(opts)
 
-			local command = {
-				load = persistence.load,
-				select = persistence.select,
-				last = function() persistence.load({ last = true }) end,
-				stop = persistence.stop,
+			local subcommands = {
+				load = { run = persistence.load, desc = "Restore session (cwd)" },
+				select = { run = persistence.select, desc = "Select session" },
+				last = { run = function() persistence.load({ last = true }) end, desc = "Restore last session" },
+				stop = { run = persistence.stop, desc = "Stop saving current session" },
 			}
 
-			vim.api.nvim_create_user_command("Persistence", function(opts)
-				local fn = command[opts.fargs[1]]
-				if not fn then
-					vim.notify("Persistence: unknown subcommand `" .. tostring(opts.fargs[1]) .. "`", vim.log.levels.WARN)
+			vim.api.nvim_create_user_command("Persistence", function(cmd)
+				local sub = subcommands[cmd.fargs[1]]
+				if not sub then
+					require("utils.notify").warn("Persistence: unknown subcommand `" .. tostring(cmd.fargs[1]) .. "`")
 					return
 				end
-				fn()
+				sub.run()
 			end, {
 				nargs = 1,
-				complete = function()
-					local keys = vim.tbl_keys(command)
-					table.sort(keys)
-					return keys
-				end,
 				desc = "Persistence session commands",
+				complete = function(arg_lead)
+					local keys = vim.tbl_keys(subcommands)
+					table.sort(keys)
+					if arg_lead == "" then return keys end
+					return vim.fn.matchfuzzy(keys, arg_lead)
+				end,
 			})
 		end,
 	},

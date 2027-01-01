@@ -73,38 +73,18 @@ local function do_boot(install_path)
 		performance = {
 			rtp = {
 				disabled_plugins = {
-					"2html_plugin",
-					"getscript",
-					"getscriptPlugin",
-					"gzip",
-					"logiPat",
-
-					-- disable netrw
+					-- netrw (using nvim-tree)
 					"netrw",
 					"netrwPlugin",
-					"netrwSettings",
-					"netrwFileHandlers",
-					"netrw_gitignore",
 
-					"matchit",
+					-- archive / legacy plugins
+					"gzip",
 					"tar",
 					"tarPlugin",
-					"rrhelper",
-
-					-- spelling
-					"spellfile_plugin",
-					"spellfile",
-
-					"vimball",
-					"vimballPlugin",
-					"tutor_mode_plugin",
-					"remote_plugins",
-					"synmenu",
-					"optwin",
-					"compiler",
-					"bugreport",
 					"zip",
 					"zipPlugin",
+					"tutor_mode_plugin",
+					"remote_plugins",
 				},
 			},
 		},

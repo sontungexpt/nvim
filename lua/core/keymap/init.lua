@@ -48,7 +48,7 @@ M.setup = function()
                 return
             end
             api.nvim_command("startinsert")
-        end, { desc = "Insert (smart indent on empty line)" })
+        end, { desc = "Insert (auto-indent on empty line)" })
 
         -- Delete empty lines without writing to registers
         set("n", "dd", [[match(getline('.'), '^\\s*$') != -1 ? '"_dd' : "dd"]], expr)
@@ -94,19 +94,19 @@ M.setup = function()
 
         -- Resize Buffer
         local resizer_opts = { behavior = "edge-mirrored" }
-        set("n", "<A-l>", function() safe_require("smart-resizing").increase("width", resizer_opts) end, { desc = "Increase buffer width" })
-        set("n", "<A-h>", function() safe_require("smart-resizing").decrease("width", resizer_opts) end, { desc = "Decrease buffer width" })
+        set("n", "<A-l>", function() safe_require("smart-resizing").increase("width", resizer_opts) end, { desc = "Increase window width" })
+        set("n", "<A-h>", function() safe_require("smart-resizing").decrease("width", resizer_opts) end, { desc = "Decrease window width" })
 
-        set("n", "<A-j>", function() safe_require("smart-resizing").increase("height", resizer_opts) end, { desc = "Increase buffer height" })
-        set("n", "<A-k>", function() safe_require("smart-resizing").decrease("height", resizer_opts) end, { desc = "Decrease buffer height" })
+        set("n", "<A-j>", function() safe_require("smart-resizing").increase("height", resizer_opts) end, { desc = "Increase window height" })
+        set("n", "<A-k>", function() safe_require("smart-resizing").decrease("height", resizer_opts) end, { desc = "Decrease window height" })
 
         --Make all windows (almost) equally high and wide
         set("n", "=", "<C-W>=")
 
         --Change the layout to horizontal
-        set("n", "gv", "<C-w>t<C-w>H", { desc = "Change the layout to vertical" })
+        set("n", "gv", "<C-w>t<C-w>H", { desc = "Move current window to vertical split" })
         --Change the layout to vertical
-        set("n", "gs", "<C-w>t<C-w>K", { desc = "Change the layout to horizontally" })
+        set("n", "gs", "<C-w>t<C-w>K", { desc = "Move current window to horizontal split" })
 
         -- -- Split horizontally
         -- set("n", "<A-s>", "<C-w>s")
@@ -138,7 +138,7 @@ M.setup = function()
             else
                 pcall(api.nvim_command, "NvimTreeToggle")
             end
-        end, { desc = "Toggle NvimTree" })
+        end, { desc = "Toggle file tree" })
 
         --     ------------------------------ Telescope ------------------------------
         --     map({ "n", "i", "x" }, "<C-p>", "<cmd>Telescope find_files<cr>")
@@ -159,50 +159,50 @@ M.setup = function()
         --     map("n", "<Leader>ft", "<cmd>TodoTelescope<cr>", "Find todo comments")
         --
         ------------------------------ Git conflict ------------------------------
-        -- set("n", "<Leader>qfc", "<cmd>GitConflictListQf<cr>", { desc = "Git conflict quickfix" })
+        -- set("n", "<Leader>qfc", "<cmd>GitConflictListQf<cr>", { desc = "List git conflicts (quickfix)" })
 
         --         set("n", "[t", function()
         --             safe_require("todo-comments").jump_prev()
-        --         end, { desc = "Todo comment prev" })
+        --         end, { desc = "Previous TODO comment" })
         --
         --         set("n", "]t", function()
         --             safe_require("todo-comments").jump_next()
-        --         end, { desc = "Todo comment next" })
+        --         end, { desc = "Next TODO comment" })
         --
         --         set("n", "[T", function()
         --             safe_require("todo-comments").jump_prev { keywords = { "ERROR", "WARNING" } }
-        --         end, { desc = "Todo comment prev error or warning" })
+        --         end, { desc = "Previous TODO (error/warn)" })
         --
         --         set("n", "]T", function()
         --             safe_require("todo-comments").jump_next { keywords = { "ERROR", "WARNING" } }
-        --         end, { desc = "Todo comment next error or warning" })
+        --         end, { desc = "Next TODO (error/warn)" })
 
         ------------------------------ ccc ------------------------------
-        -- set({ "n", "i" }, "<A-c>", "<cmd>CccPick<cr>", { desc = "Color picker" })
+        -- set({ "n", "i" }, "<A-c>", "<cmd>CccPick<cr>", { desc = "Pick color" })
 
         ------------------------------ ufo ------------------------------
         -- set("n", "zR", "<cmd>lua require('ufo').openAllFolds()<CR>", { desc = "Open all folds" })
-        -- set("n", "zr", "<cmd>lua require('ufo').openFoldsExceptKinds()<CR>", { desc = "Open folds except kind" })
+        -- set("n", "zr", "<cmd>lua require('ufo').openFoldsExceptKinds()<CR>", { desc = "Open folds (except kinds)" })
         -- set("n", "zM", "<cmd>lua require('ufo').closeAllFolds()<CR>", { desc = "Close all folds" })
-        -- set("n", "zm", "<cmd>lua require('ufo').closeFoldsWith()<CR>", { desc = "Close folds with kind" })
+        -- set("n", "zm", "<cmd>lua require('ufo').closeFoldsWith()<CR>", { desc = "Close folds (by kind)" })
 
         ------------------------------ Bufferline ------------------------------
         -- map("n", "<Space>", "<Cmd>exe 'BufferLineGoToBuffer ' . v:count1<CR>")
 
         --------------------------------------- dap ---------------------------------------
-        set("n", "<leader>du", function() safe_require("dapui").toggle() end, { desc = "Dapui toggle" })
-        set("n", "<leader>db", function() safe_require("dap").toggle_breakpoint() end, { desc = "Dap toggle breakpoint" })
-        set("n", "<leader>di", function() safe_require("dap").step_into() end, { desc = "Dap step into" })
-        set("n", "<leader>do", function() safe_require("dap").step_over() end, { desc = "Dap step over" })
+        set("n", "<leader>du", function() safe_require("dapui").toggle() end, { desc = "Toggle DAP UI" })
+        set("n", "<leader>db", function() safe_require("dap").toggle_breakpoint() end, { desc = "Toggle breakpoint" })
+        set("n", "<leader>di", function() safe_require("dap").step_into() end, { desc = "Step into" })
+        set("n", "<leader>do", function() safe_require("dap").step_over() end, { desc = "Step over" })
         set("n", "<leader>dc", function() safe_require("dap").continue() end,
-            { desc = "Dap continue or start debugging" })
-        set("n", "<leader>dd", function() safe_require("dap").disconnect() end, { desc = "Dap disconnect from debugger" })
-        set("n", "<F11>", function() safe_require("dap").step_into() end, { desc = "Dap step into" })
-        set("n", "<F12>", function() safe_require("dap").step_over() end, { desc = "Dap step over" })
-        set("n", "<F5>", function() safe_require("dap").continue() end, { desc = "Dap continue or start debugging" })
-        set("n", "<F4>", function() safe_require("dap").disconnect() end, { desc = "Dap disconnect from debugger" })
-        set("n", "<Leader>dr", function() safe_require("dap").repl.open() end, { desc = "Dap open REPL" })
-        set("n", "<Leader>dl", function() safe_require("dap").run_last() end, { desc = "Dap run last" })
+            { desc = "Continue / start debugging" })
+        set("n", "<leader>dd", function() safe_require("dap").disconnect() end, { desc = "Disconnect debugger" })
+        set("n", "<F11>", function() safe_require("dap").step_into() end, { desc = "Step into" })
+        set("n", "<F12>", function() safe_require("dap").step_over() end, { desc = "Step over" })
+        set("n", "<F5>", function() safe_require("dap").continue() end, { desc = "Continue / start debugging" })
+        set("n", "<F4>", function() safe_require("dap").disconnect() end, { desc = "Disconnect debugger" })
+        set("n", "<Leader>dr", function() safe_require("dap").repl.open() end, { desc = "Open DAP REPL" })
+        set("n", "<Leader>dl", function() safe_require("dap").run_last() end, { desc = "Run last debug session" })
         set(
             { "n", "v" },
             "<Leader>dh",
@@ -219,39 +219,39 @@ M.setup = function()
             "n",
             "<Leader>df",
             function() safe_require("dap.ui.widgets").centered_float(safe_require("dap.ui.widgets").frames) end,
-            { desc = "Dap frames" }
+            { desc = "Show debug frames" }
         )
         set(
             "n",
             "<Leader>ds",
             function() safe_require("dap.ui.widgets").centered_float(safe_require("dap.ui.widgets").scopes) end,
-            { desc = "Dap scopes" }
+            { desc = "Show debug scopes" }
         )
 
         ------------------------------ fff ------------------------------
         set("n", "<C-p>", function() safe_require("fff").find_files() end, { desc = "Find files" })
-        set("n", "<leader>fg", function() safe_require("fff").live_grep() end, { desc = "Grep" })
+        set("n", "<leader>fg", function() safe_require("fff").live_grep() end, { desc = "Live grep (project)" })
         set(
             { "n", "x" },
             "<leader>fw",
             function() safe_require("fff").live_grep_under_cursor() end,
-            { desc = "Grep word/selection" }
+            { desc = "Grep word under cursor / selection" }
         )
 
         ------------------------------ Snacks ------------------------------
         -- Flash
-        set({ "n", "x", "o" }, "s", function() require("flash").jump() end, { desc = "Flash" })
-        set({ "n", "x", "o" }, "S", function() require("flash").treesitter() end, { desc = "Flash Treesitter" })
-        set("o", "r", function() require("flash").remote() end, { desc = "Remote Flash" })
-        set({ "o", "x" }, "R", function() require("flash").treesitter_search() end, { desc = "Treesitter Search" })
+        set({ "n", "x", "o" }, "s", function() require("flash").jump() end, { desc = "Jump to target (Flash)" })
+        set({ "n", "x", "o" }, "S", function() require("flash").treesitter() end, { desc = "Flash Treesitter selection" })
+        set("o", "r", function() require("flash").remote() end, { desc = "Remote jump (Flash)" })
+        set({ "o", "x" }, "R", function() require("flash").treesitter_search() end, { desc = "Treesitter search (Flash)" })
 
         -- Picker
         -- set("n", "<C-p>", function() safe_require("snacks").picker.files() end, { desc = "Find files" })
         --     map("n", "<leader>f", function() safe_require("snacks").picker.files() end, { desc = "Find files" })
-        --     map("n", "<leader>g", function() safe_require("snacks").picker.grep() end, { desc = "Grep" })
-        --     map("n", "<leader>b", function() safe_require("snacks").picker.buffers() end, { desc = "Buffers" })
-        --     map("n", "<leader>h", function() safe_require("snacks").picker.help() end, { desc = "Help" })
-        --     map("n", "<leader>c", function() safe_require("snacks").picker.commands() end, { desc = "Commands" })
+        --     map("n", "<leader>g", function() safe_require("snacks").picker.grep() end, { desc = "Live grep (project)" })
+        --     map("n", "<leader>b", function() safe_require("snacks").picker.buffers() end, { desc = "Find buffers" })
+        --     map("n", "<leader>h", function() safe_require("snacks").picker.help() end, { desc = "Search help tags" })
+        --     map("n", "<leader>c", function() safe_require("snacks").picker.commands() end, { desc = "Search commands" })
         --
 
         -- Terminal
@@ -291,8 +291,8 @@ autocmd("LspAttach", {
         local function buf_map(mode, lhs, rhs, desc) set(mode, lhs, rhs, { buffer = bufnr, desc = desc }) end
 
         -- No Neovim builtin LSP mapping for definition/declaration (gd/gD are Vim declaration motions), so map them.
-        buf_map("n", "gd", lsp.buf.definition, "Goto Definition")
-        buf_map("n", "gD", lsp.buf.declaration, "Goto Declaration")
+        buf_map("n", "gd", lsp.buf.definition, "Go to definition")
+        buf_map("n", "gD", lsp.buf.declaration, "Go to declaration")
 
         -- builtin
         -- buf_map("n", "K", lsp.buf.hover, "Hover")
@@ -362,7 +362,7 @@ autocmd("LspAttach", {
             local ok, jdtls = pcall(require, "jdtls")
             if not ok then return end
 
-            buf_map("n", "gro", jdtls.organize_imports, "Organize Imports")
+            buf_map("n", "gro", jdtls.organize_imports, "Organize imports")
 
             -- Rarely used (JDTLS)
             -- buf_map("v", "grv", jdtls.extract_variable, "Extract Variable")
@@ -411,24 +411,17 @@ M.gitsigns = function(bufnr)
         end
     end, "Previous Git hunk")
 
-    -- Actions
-    buf_map("n", "<leader>gs", gs.stage_hunk, "Stage current hunk")
+    -- Actions (keep frequent ones; use :Gitsigns for the rest)
+    buf_map("n", "<leader>gs", gs.stage_hunk, "Stage hunk")
     buf_map("x", "<leader>gs", function()
         gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
-    end, "Stage selected lines")
-    buf_map("n", "<leader>gS", gs.stage_buffer, "Stage entire file")
-
-    buf_map("n", "<leader>gr", gs.reset_hunk, "Reset current hunk")
+    end, "Stage selection")
+    buf_map("n", "<leader>gr", gs.reset_hunk, "Reset hunk")
     buf_map("x", "<leader>gr", function()
         gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
-    end, "Reset selected lines")
-    buf_map("n", "<leader>gR", gs.reset_buffer, "Reset entire file")
-
-    buf_map("n", "<leader>gu", gs.undo_stage_hunk, "Undo last staged hunk")
-    buf_map("n", "<leader>gp", gs.preview_hunk, "Preview hunk changes")
+    end, "Reset selection")
+    buf_map("n", "<leader>gp", gs.preview_hunk, "Preview hunk")
     buf_map("n", "<leader>gb", gs.toggle_current_line_blame, "Toggle line blame")
-    buf_map("n", "<leader>gd", gs.diffthis, "Diff file vs index")
-    buf_map("n", "<leader>gD", function() gs.diffthis("~") end, "Diff file vs last commit")
 end
 
 return M

@@ -6,6 +6,8 @@ return {
 	{
 		dir = "/home/stilux/Data/workspace/neovim-plugins/vietnamese.nvim",
 		event = "InsertEnter",
+		---@module 'vietnamese'
+		---@type UserConfig
 		opts = {},
 	},
 }

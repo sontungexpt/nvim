@@ -11,12 +11,16 @@ g.loaded_ruby_provider = 0
 -- g.ruby_host_prog = "~/.rbenv/versions/3.2.2/bin/neovim-ruby-host"
 -- g.python3_host_prog = "~/.venv/bin/python3"
 
+-- Disable built-in runtime plugins (also kept in lazy.nvim performance.rtp.disabled_plugins)
+g.loaded_gzip = 1
+g.loaded_tarPlugin = 1
+g.loaded_nvim_zip_plugin = 1
+g.loaded_tutor_mode_plugin = 1
+g.loaded_remote_plugins = 1
+
 -- disable netrw for nvimtree
 g.loaded_netrw = 1
 g.loaded_netrwPlugin = 1
-g.loaded_netrwSettings = 1
-g.loaded_netrwFileHandlers = 1
-g.loaded_netrw_gitignore = 1
 
 -- o.conceallevel = 2 -- Hide * markup for bold and italic, but not markers with substitutions
 
@@ -89,6 +93,10 @@ o.writebackup = false
 
 --Search settings
 o.ignorecase = true
+-- o.jumpoptions = "clean" -- default (restore view on jumplist jumps)
+-- o.inccommand = "nosplit" -- default (live :substitute preview)
+-- o.grepprg = "rg --vimgrep -uu " -- default when rg is available
+-- o.grepformat = "%f:%l:%c:%m" -- default
 
 --Cursor line
 o.cursorline = true
@@ -98,6 +106,7 @@ o.cursorcolumn = true
 o.termguicolors = true
 -- o.background = "dark" -- default
 o.signcolumn = "yes"
+-- o.mousemoveevent = true -- enable if a plugin needs mouse hover events
 
 --List
 o.list = true

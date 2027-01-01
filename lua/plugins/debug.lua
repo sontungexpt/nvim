@@ -12,6 +12,8 @@ return {
 					"jbyuki/one-small-step-for-vimkind",
 				},
 				main = "dapui",
+				---@module 'dapui'
+				---@type dapui.Config
 				opts = {
 					icons = {
 						expanded = "▾",
@@ -40,6 +42,8 @@ return {
 			},
 			{
 				"theHamsta/nvim-dap-virtual-text",
+				---@module 'nvim-dap-virtual-text'
+				---@type nvim_dap_virtual_text_options
 				opts = {
 					enabled = true,
 					enabled_commands = true,

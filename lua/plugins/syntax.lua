@@ -9,7 +9,9 @@ return {
 		"nvim-treesitter/nvim-treesitter",
 		build = ":TSUpdate",
 		event = "User FirstFileReady",
-		cmd = { "TSUpdate", "TSInstall", "TSInstallFromGrammar", "TSBufEnable", "TSBufDisable", "TSModuleInfo" },
+		cmd = { "TSInstall", "TSInstallFromGrammar", "TSUpdate", "TSUninstall", "TSLog" },
+		---@module 'nvim-treesitter'
+		---@type TSConfig
 		opts = {
 			-- Single list of tree-sitter languages ensured to be installed
 			-- This should use for some parser that can not detect by filetype

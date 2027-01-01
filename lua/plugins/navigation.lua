@@ -7,6 +7,8 @@ return {
 		"nvim-tree/nvim-tree.lua",
 		cmd = { "NvimTreeToggle", "NvimTreeFocus", "NvimTreeRefresh", "NvimTreeFindFile" },
 		dependencies = { "nvim-tree/nvim-web-devicons" },
+		---@module 'nvim-tree'
+		---@type nvim_tree.config
 		opts = {
 			on_attach = function(bufnr)
 				local api = require("nvim-tree.api")
@@ -158,6 +160,8 @@ return {
 			require("fff.download").download_or_build_binary()
 		end,
 		lazy = false, -- the plugin lazy-initialises itself
+		---@module 'fff'
+		---@type FffConfig
 		opts = {
 			prompt = "  ",
 			title = " Find Files ",
@@ -181,6 +185,8 @@ return {
 	{
 		"MagicDuck/grug-far.nvim",
 		cmd = { "GrugFar", "GrugFarWithin" },
+		---@module 'grug-far'
+		---@type grug.far.Options
 		opts = {},
 	},
 }

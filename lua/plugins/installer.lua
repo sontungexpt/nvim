@@ -7,6 +7,8 @@ return {
 		"sontungexpt/mason-scout",
 		lazy = false,
 		cmd = "MasonScout",
+		---@module 'mason-scout'
+		---@type mason-scout.Config
 		opts = {},
 	},
 	{
@@ -14,6 +16,8 @@ return {
 		build = ":MasonUpdate",
 		cmd = { "Mason", "MasonLog", "MasonUpdate", "MasonInstall", "MasonUninstall", "MasonUninstallAll" },
 		main = "mason",
+		---@module 'mason'
+		---@type MasonSettings
 		opts = {
 			install_root_dir = vim.env.MASON,
 			ensure_installed = { "stylua", "shfmt" },
