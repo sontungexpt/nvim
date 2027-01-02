@@ -94,11 +94,15 @@ M.setup = function()
 
         -- Resize Buffer
         local resizer_opts = { behavior = "edge-mirrored" }
-        set("n", "<A-l>", function() safe_require("smart-resizing").increase("width", resizer_opts) end, { desc = "Increase window width" })
-        set("n", "<A-h>", function() safe_require("smart-resizing").decrease("width", resizer_opts) end, { desc = "Decrease window width" })
+        set("n", "<A-l>", function() safe_require("smart-resizing").increase("width", resizer_opts) end,
+            { desc = "Increase window width" })
+        set("n", "<A-h>", function() safe_require("smart-resizing").decrease("width", resizer_opts) end,
+            { desc = "Decrease window width" })
 
-        set("n", "<A-j>", function() safe_require("smart-resizing").increase("height", resizer_opts) end, { desc = "Increase window height" })
-        set("n", "<A-k>", function() safe_require("smart-resizing").decrease("height", resizer_opts) end, { desc = "Decrease window height" })
+        set("n", "<A-j>", function() safe_require("smart-resizing").increase("height", resizer_opts) end,
+            { desc = "Increase window height" })
+        set("n", "<A-k>", function() safe_require("smart-resizing").decrease("height", resizer_opts) end,
+            { desc = "Decrease window height" })
 
         --Make all windows (almost) equally high and wide
         set("n", "=", "<C-W>=")
@@ -243,7 +247,8 @@ M.setup = function()
         set({ "n", "x", "o" }, "s", function() require("flash").jump() end, { desc = "Jump to target (Flash)" })
         set({ "n", "x", "o" }, "S", function() require("flash").treesitter() end, { desc = "Flash Treesitter selection" })
         set("o", "r", function() require("flash").remote() end, { desc = "Remote jump (Flash)" })
-        set({ "o", "x" }, "R", function() require("flash").treesitter_search() end, { desc = "Treesitter search (Flash)" })
+        set({ "o", "x" }, "R", function() require("flash").treesitter_search() end,
+            { desc = "Treesitter search (Flash)" })
 
         -- Picker
         -- set("n", "<C-p>", function() safe_require("snacks").picker.files() end, { desc = "Find files" })
@@ -375,16 +380,28 @@ autocmd("LspAttach", {
     end,
 })
 
-autocmd({ "BufWinEnter", "CmdwinEnter" }, {
+autocmd("User", {
     group = group,
-    desc = "Make q close special buffers",
-    callback = function(args)
-        if args.event == "BufWinEnter"
-            and not vim.list_contains({ "help", "nofile", "quickfix" }, vim.bo[args.buf].buftype)
-        then
-            return
+    pattern = { "GitConflictsDetected", "GitConflictsResolved" },
+    callback = function(ev)
+        local keys = {
+            { "]c",          "<cmd>GitConflicts jump next<CR>",        desc = "Conflict: next" },
+            { "[c",          "<cmd>GitConflicts jump prev<CR>",        desc = "Conflict: previous" },
+            { "<leader>gco", "<cmd>GitConflicts resolve ours<CR>",     desc = "Conflict: keep ours" },
+            { "<leader>gct", "<cmd>GitConflicts resolve theirs<CR>",   desc = "Conflict: keep theirs" },
+            { "<leader>gcb", "<cmd>GitConflicts resolve both<CR>",     desc = "Conflict: keep both" },
+            { "<leader>gcB", "<cmd>GitConflicts resolve base<CR>",     desc = "Conflict: keep base" },
+            { "<leader>gc0", "<cmd>GitConflicts resolve none<CR>",     desc = "Conflict: keep none" },
+        }
+
+        local event = ev.match
+        for _, key in ipairs(keys) do
+            if event == "GitConflictsDetected" then
+                vim.keymap.set("n", key[1], key[2], { buffer = ev.data.buf, silent = true, desc = key.desc })
+            else
+                pcall(vim.keymap.del, "n", key[1], { buffer = ev.data.buf })
+            end
         end
-        set("n", "q", "<cmd>close<cr>", { buffer = args.buf })
     end,
 })
 
@@ -423,5 +440,19 @@ M.gitsigns = function(bufnr)
     buf_map("n", "<leader>gp", gs.preview_hunk, "Preview hunk")
     buf_map("n", "<leader>gb", gs.toggle_current_line_blame, "Toggle line blame")
 end
+
+autocmd({ "BufWinEnter", "CmdwinEnter" }, {
+    group = group,
+    desc = "Make q close special buffers",
+    callback = function(args)
+        if args.event == "BufWinEnter"
+            and not vim.list_contains({ "help", "nofile", "quickfix" }, vim.bo[args.buf].buftype)
+        then
+            return
+        end
+        set("n", "q", "<cmd>close<cr>", { buffer = args.buf })
+    end,
+})
+
 
 return M

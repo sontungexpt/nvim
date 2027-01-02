@@ -87,6 +87,7 @@ return {
 					{ "<leader>d", group = "debug" },
 					{ "<leader>f", group = "file/find" },
 					{ "<leader>g", group = "git" },
+					{ "<leader>gc", group = "git conflict" },
 				},
 				{
 					mode = "o",

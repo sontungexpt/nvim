@@ -28,27 +28,9 @@ return {
 		},
 	},
 	{
-		"niekdomi/conflict.nvim",
+		dir = "/home/stilux/Data/workspace/neovim-plugins/git-conflicts.nvim",
+		-- "sontungexpt/witch-conflict",
 		event = "User FirstGitReady",
-		---@module 'conflict'
-		---@type ConflictConfig
-		opts = {
-			default_mappings = {
-				current = "o",
-				incoming = "t",
-				both = "b",
-				base = "B",
-				none = "0",
-				next = "]c",
-				prev = "[c",
-			},
-			show_actions = true,
-			disable_diagnostics = true,
-			highlights = {
-				current = "DiffAdd",
-				incoming = "DiffText",
-				ancestor = "DiffChange",
-			},
-		},
+		opts = {}
 	},
 }
